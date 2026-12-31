@@ -42,12 +42,13 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
 <div id="ui">
  <h1>Jeta's Grove</h1>
  <p class="sub">Jetavana at Sāvatthī. Point at anything to see its Pāḷi name. Sit with the monks to hear the raft simile.</p>
- <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
+ <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMirror" aria-pressed="true">Laptop mirror: on</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
  <p id="vrmsg">Checking for VR…</p>
  <div id="more">
   <p id="count"><b>Words found: 0 of 34</b></p>
   <details><summary>How to move and look</summary>
    <p><b>Quest:</b> left stick walks the way you look. Right stick left or right turns you in steps. Point a controller at a thing to see its card. Pull the trigger or squeeze the grip on small things to pick them up, and let go to drop them. During the lesson, A is next and B is back.</p>
+   <p><b>Laptop mirror:</b> when you play through Virtual Desktop, this page on the laptop shows what you see in the headset. Turn it off with the Laptop mirror button if the headset feels slow. It only works when the page runs in the laptop's browser, not in the Quest's own browser.</p>
    <p><b>Computer:</b> W A S D or arrow keys walk. Drag the mouse to look. The cross in the middle is your pointer: click to pick up or drop, or to press a sign. L starts the lesson, N or Space is next, B is back, Esc ends it.</p>
    <p><b>Phone:</b> drag on the left half to walk, on the right half to look, tap to pick up.</p>
   </details>
@@ -56,6 +57,7 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
   </details>
   <details><summary>Words you've found</summary><ul id="words"></ul></details>
   <details><summary>Sources</summary>
+   <p class="small">Build v2 (Dec 31): fixes the freeze on Enter VR and mirrors your headset view on this page.</p>
    <p class="small">Every Pāḷi name and meaning was checked in the <a href="https://www.dpdict.net" target="_blank" rel="noopener">Digital Pāḷi Dictionary</a>; each card names the DPD entry it came from. The pronunciation guide follows the standard sound values of Pāḷi letters, with no recordings. The raft lesson is told in my own words from MN 22, the Alagaddūpama Sutta; the two Pāḷi lines in it are quoted as DPD gives them (from MN 22 and MN 38). Every model here is made of simple shapes for this page.</p>
   </details>
  </div>
@@ -121,6 +123,9 @@ function boot(saved){
 hot?.snapshot?.(() => ({found:state.found, pos:[rig.position.x,rig.position.z], yaw:dYaw, step:lesson.active?lesson.step:-1}));
 
 /* ---------- renderer, scene, player ---------- */
+// The VR adjuster froze on Enter VR the same way. three.js picks the newer WebXR Layers path when the browser offers it,
+// and on desktop Chrome with Virtual Desktop that drew no frames. Hiding renderState.layers makes three use the classic XRWebGLLayer path.
+try{ if(window.XRRenderState && 'layers' in XRRenderState.prototype) Object.defineProperty(XRRenderState.prototype, 'layers', {configurable:true, get(){ return undefined; }}); }catch(e){}
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -715,6 +720,18 @@ function frame(){
  if(card.visible) placeCard();
  if(lesson.active){ lesson.t += dt; poseLesson(); }
  renderer.render(scene, camera);
+ if(xr) mirror();
+}
+/* ---------- laptop mirror: draw the headset view onto the page too ---------- */
+let mirrorOn = true, mirrorN = 0; const spec = new THREE.PerspectiveCamera(80, 1, .05, 200);
+function mirror(){
+ if(!mirrorOn || (mirrorN++) % 2) return;
+ const xc = renderer.xr.getCamera(); if(!xc) return;
+ xc.matrixWorld.decompose(spec.position, spec.quaternion, spec.scale); spec.scale.set(1,1,1);
+ spec.aspect = Math.max(.3, (canvas.width||16)/(canvas.height||9)); spec.updateProjectionMatrix(); spec.updateMatrixWorld(true);
+ const rt = renderer.getRenderTarget(); renderer.xr.enabled = false;
+ try{ renderer.setRenderTarget(null); renderer.render(scene, spec); } catch(e){ mirrorOn = false; $('bMirror').textContent = 'Laptop mirror: off'; }
+ finally{ renderer.xr.enabled = true; renderer.setRenderTarget(rt); }
 }
 
 /* ---------- 2D panel ---------- */
@@ -724,28 +741,34 @@ function renderWordList(){
 }
 $('bMin').onclick = ()=>{ const m = $('ui').classList.toggle('min'); $('bMin').textContent = m?'Show panel':'Hide panel'; $('bMin').setAttribute('aria-expanded', String(!m)); };
 $('bLesson').onclick = ()=>{ lesson.active?endLesson():startLesson(); };
+$('bMirror').onclick = ()=>{ mirrorOn = !mirrorOn; $('bMirror').textContent = 'Laptop mirror: '+(mirrorOn?'on':'off'); $('bMirror').setAttribute('aria-pressed', String(mirrorOn)); };
 addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 /* ---------- VR availability ---------- */
 const vrmsg = $('vrmsg'), bVR = $('bVR');
 let session = null;
+const pause = ms => new Promise(r=>setTimeout(r,ms));
+// On two-GPU laptops, making the canvas XR-compatible can reset the 3D context. Do it at load, not while VR is starting.
+let xrReady = Promise.resolve();
+function prepXR(){ xrReady = (async()=>{ try{ const gl = renderer.getContext(); if(!gl.makeXRCompatible) return; await gl.makeXRCompatible(); for(let n=0;n<40 && gl.isContextLost();n++) await pause(100); await pause(100); }catch(e){} })(); }
 async function checkXR(){
  const fp = document.featurePolicy || document.permissionsPolicy;
  if(!navigator.xr){ vrmsg.textContent = 'This browser has no WebXR, so VR is off here. Walking around with mouse and keys still works.'; return; }
  if(fp && fp.allowsFeature && !fp.allowsFeature('xr-spatial-tracking')){ vrmsg.textContent = "This page's frame doesn't allow VR (the Claude viewer blocks it). The grove still works on screen. VR needs the page opened on its own, outside the viewer."; return; }
  try{
   const ok = await navigator.xr.isSessionSupported('immersive-vr');
-  if(ok){ bVR.disabled = false; vrmsg.textContent = 'VR is available. Press Enter VR.'; }
+  if(ok){ prepXR(); bVR.disabled = false; vrmsg.textContent = 'VR is available. Press Enter VR.'; }
   else vrmsg.textContent = 'No VR headset found by this browser. On the Quest, open this page in the Quest browser.';
  }catch(e){ vrmsg.textContent = "This page's frame blocks VR ("+e.name+"). VR needs the page opened on its own, outside the viewer."; }
 }
 bVR.onclick = async ()=>{
  if(session){ session.end(); return; }
  try{
-  vrmsg.textContent = 'Starting VR…';
+  vrmsg.textContent = 'Starting VR. If the browser asks for permission, choose Allow, then look in the headset.';
+  await Promise.race([xrReady, pause(3000)]);
   const s = await navigator.xr.requestSession('immersive-vr', {optionalFeatures:['local-floor','bounded-floor']});
   session = s;
-  s.addEventListener('end', ()=>{ session = null; bVR.textContent='Enter VR'; vrmsg.textContent='VR ended. Press Enter VR to go back in.'; camera.position.set(0,1.6,0); rig.rotation.y = 0; });
+  s.addEventListener('end', ()=>{ session = null; bVR.textContent='Enter VR'; vrmsg.textContent='VR ended. Press Enter VR to go back in.'; camera.position.set(0,1.6,0); rig.rotation.y = 0; renderer.setSize(innerWidth, innerHeight); });
   await renderer.xr.setSession(s);
   bVR.textContent = 'Exit VR'; vrmsg.textContent = 'VR is on. Look in the headset.';
  }catch(err){ session = null; vrmsg.textContent = "VR didn't start ("+(err.name||'')+': '+err.message+'). The flat view still works.'; }
@@ -760,7 +783,7 @@ function start(){
  checkXR();
  renderer.setAnimationLoop(frame);
 }
-window.__jg = {scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
+window.__jg = {renderer, scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
 }
 </script>
