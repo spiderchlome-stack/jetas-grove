@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeta's Grove</title>
+<meta name="claude:search" content="A WebXR scene of Jeta's Grove, the park at Savatthi where the Buddha often taught, built for the Meta Quest browser and desktop. Walk the grove, point at or pick up objects to see their Pali name, meaning and pronunciation, and sit in on the raft simile, which is drawn in the air as it is told. An educational VR game for learning Pali vocabulary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f3ead8;--ink:#1d1a14;--card:#fffaf0;--line:#1d1a14}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe3e6;color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;left:10px;top:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:10px;padding:12px 14px}
+#ui.min #more{display:none}
+h1{font:800 26px/1.1 "Noto Sans",system-ui,sans-serif;margin:0 0 4px}
+p{margin:0 0 8px}
+.sub{font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:700 15px "Noto Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:3px solid var(--line);background:#fff;color:#1d1a14;cursor:pointer}
+button.main{background:#1d1a14;color:#fff}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px dashed #1d1a14;outline-offset:3px}
+#vrmsg{font-size:14px;border-left:6px double var(--line);padding:4px 0 4px 10px;margin:6px 0 10px}
+details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+#words{list-style:none;margin:0;padding:0;columns:2;column-gap:14px;font-size:14px}
+#words li{break-inside:avoid;padding:2px 0}
+#words .no{opacity:.6}
+.small{font-size:13px}
+#cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 2px #000}
+#cross:before{left:12px;top:0;width:2px;height:26px}#cross:after{top:12px;left:0;height:2px;width:26px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#cfe3e6;font:700 20px "Noto Sans",system-ui,sans-serif;color:#1d1a14}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of Jeta's Grove"></canvas>
+<div id="cross"></div>
+<div id="ui">
+ <h1>Jeta's Grove</h1>
+ <p class="sub">Jetavana at Sāvatthī. Point at anything to see its Pāḷi name. Sit with the monks to hear the raft simile.</p>
+ <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
+ <p id="vrmsg">Checking for VR…</p>
+ <div id="more">
+  <p id="count"><b>Words found: 0 of 34</b></p>
+  <details><summary>How to move and look</summary>
+   <p><b>Quest:</b> left stick walks the way you look. Right stick left or right turns you in steps. Point a controller at a thing to see its card. Pull the trigger or squeeze the grip on small things to pick them up, and let go to drop them. During the lesson, A is next and B is back.</p>
+   <p><b>Computer:</b> W A S D or arrow keys walk. Drag the mouse to look. The cross in the middle is your pointer: click to pick up or drop, or to press a sign. L starts the lesson, N or Space is next, B is back, Esc ends it.</p>
+   <p><b>Phone:</b> drag on the left half to walk, on the right half to look, tap to pick up.</p>
+  </details>
+  <details><summary>Reading the pronunciation guide</summary>
+   <p>Syllables are split with a dot. <b>uh</b> is the short a, as in "about". <b>aa</b> is the long ā, as in "father". <b>ee</b> is the long ī. <b>u</b> is short, as in "put". <b>e</b> and <b>o</b> are always long, as in "they" and "go". <b>c</b> sounds like "ch". An <b>h</b> after a consonant (kh, th, dh, bh) means a puff of air, so th is never the "th" in "think". A dot under t, d or n (ṭ, ḍ, ṇ) means the tongue curls back. ṅ is "ng" as in "sing". Hold double consonants a moment, as in "bookcase". Stress is left out, since teachers differ on it.</p>
+  </details>
+  <details><summary>Words you've found</summary><ul id="words"></ul></details>
+  <details><summary>Sources</summary>
+   <p class="small">Every Pāḷi name and meaning was checked in the <a href="https://www.dpdict.net" target="_blank" rel="noopener">Digital Pāḷi Dictionary</a>; each card names the DPD entry it came from. The pronunciation guide follows the standard sound values of Pāḷi letters, with no recordings. The raft lesson is told in my own words from MN 22, the Alagaddūpama Sutta; the two Pāḷi lines in it are quoted as DPD gives them (from MN 22 and MN 38). Every model here is made of simple shapes for this page.</p>
+  </details>
+ </div>
+</div>
+<div id="load">Loading Jeta's Grove…</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const $ = id => document.getElementById(id);
+const FONT = '"Noto Sans", system-ui, sans-serif';
+
+/* ---------- words, all checked in the Digital Pali Dictionary ---------- */
+const WORDS = {
+ patta:{pali:'patta',gloss:'alms bowl',pron:'puht·tuh · hold the double t',dpd:'patta 1.1, masc. noun'},
+ civara:{pali:'cīvara',gloss:'robe; robe-cloth',pron:'chee·vuh·ruh',dpd:'cīvara 1, neut. noun'},
+ sala:{pali:'sāla',gloss:'sal tree (Shorea robusta)',pron:'saa·luh',dpd:'sāla 1.1, masc. noun'},
+ assattha:{pali:'assattha',gloss:'Bodhi tree; sacred fig',pron:'uhs·suht·thuh · th is t with a puff of air',dpd:'assattha 1, masc. noun'},
+ amba:{pali:'amba',gloss:'mango tree',pron:'uhm·buh',dpd:'amba 1, masc. noun'},
+ gandhakuti:{pali:'gandhakuṭi',gloss:"the Buddha's dwelling (lit. perfumed hut)",pron:'guhn·dhuh·ku·ṭi · dh with a puff of air, ṭ tongue curled back',dpd:'gandhakuṭi, fem. noun'},
+ kuti:{pali:'kuṭi',gloss:'hut; simple monastic dwelling',pron:'ku·ṭi · u as in put, ṭ tongue curled back',dpd:'kuṭi 1, fem. noun'},
+ pokkharani:{pali:'pokkharaṇī',gloss:'pond; water lily pond',pron:'pohk·khuh·ruh·ṇee · ṇ tongue curled back',dpd:'pokkharaṇī, fem. noun'},
+ paduma:{pali:'paduma',gloss:'lotus, especially pink lotus',pron:'puh·du·muh',dpd:'paduma 1, neut. noun'},
+ nisidana:{pali:'nisīdana',gloss:'sitting cloth; sitting mat',pron:'ni·see·duh·nuh',dpd:'nisīdana 1, neut. noun'},
+ sakata:{pali:'sakaṭa',gloss:'cart; wagon',pron:'suh·kuh·ṭuh · ṭ tongue curled back',dpd:'sakaṭa, neut. noun'},
+ gona:{pali:'goṇa',gloss:'ox; bull',pron:'goh·ṇuh · ṇ tongue curled back',dpd:'goṇa, masc. noun'},
+ bhikkhu:{pali:'bhikkhu',gloss:'monk; fully ordained monastic',pron:'bhik·khu · bh is b with a puff of air',dpd:'bhikkhu, masc. noun'},
+ upasaka:{pali:'upāsaka',gloss:'lay disciple; lay devotee',pron:'u·paa·suh·kuh',dpd:'upāsaka, masc. noun'},
+ dvara:{pali:'dvāra',gloss:'door; gate; gateway',pron:'dvaa·ruh',dpd:'dvāra 1, neut. noun'},
+ cankama:{pali:'caṅkama',gloss:'walking meditation path',pron:'chuhng·kuh·muh · ṅ is ng as in sing',dpd:'caṅkama 2, masc. noun'},
+ sammajjani:{pali:'sammajjanī',gloss:'broom',pron:'suhm·muhj·juh·nee · hold the double m and j',dpd:'sammajjanī 2, fem. noun'},
+ parissavana:{pali:'parissāvana',gloss:'water strainer; filter',pron:'puh·ris·saa·vuh·nuh',dpd:'parissāvana 1, neut. noun'},
+ kumbha:{pali:'kumbha',gloss:'clay pot; water jar',pron:'kum·bhuh',dpd:'kumbha 1, masc. noun'},
+ dipa:{pali:'dīpa',gloss:'lamp; light (also means island)',pron:'dee·puh',dpd:'dīpa 1.1, masc. noun'},
+ kulla:{pali:'kulla',gloss:'raft; boat',pron:'kul·luh · hold the double l',dpd:'kulla 1.1, masc. noun'},
+ nadi:{pali:'nadī',gloss:'river',pron:'nuh·dee',dpd:'nadī 1, fem. noun'},
+ tira:{pali:'tīra',gloss:'shore; riverbank',pron:'tee·ruh',dpd:'tīra, neut. noun'},
+ tina:{pali:'tiṇa',gloss:'grass; straw',pron:'ti·ṇuh',dpd:'tiṇa 1, neut. noun'},
+ kattha:{pali:'kaṭṭha',gloss:'stick; log; wood',pron:'kuhṭ·ṭhuh · tongue curled back, with a puff of air',dpd:'kaṭṭha 1.1, neut. noun'},
+ sakha:{pali:'sākhā',gloss:'branch',pron:'saa·khaa',dpd:'sākhā 1, fem. noun'},
+ palasa:{pali:'palāsa',gloss:'leaf; foliage',pron:'puh·laa·suh',dpd:'palāsa 1.1, masc. noun'},
+ mora:{pali:'mora',gloss:'peacock',pron:'moh·ruh',dpd:'mora, masc. noun'},
+ makkata:{pali:'makkaṭa',gloss:'monkey',pron:'muhk·kuh·ṭuh',dpd:'makkaṭa, masc. noun'},
+ sila:{pali:'silā',gloss:'stone; rock',pron:'si·laa',dpd:'silā 1, fem. noun'},
+ asana:{pali:'āsana',gloss:'seat',pron:'aa·suh·nuh',dpd:'āsana 1, neut. noun'},
+ dantakattha:{pali:'dantakaṭṭha',gloss:'tooth stick, for cleaning the teeth',pron:'duhn·tuh·kuhṭ·ṭhuh',dpd:'dantakaṭṭha, neut. noun'},
+ bhagavant:{pali:'bhagavant',gloss:'the Blessed One, the Buddha (bhagavā when named)',pron:'bhuh·guh·vuhnt · named: bhuh·guh·vaa',dpd:'bhagavant 1, masc. noun'},
+ jetavana:{pali:'jetavana',gloss:"Jeta's Grove (lit. Victor's wood)",pron:'jay·tuh·vuh·nuh',dpd:'jetavana, neut. noun'}
+};
+const WORD_IDS = Object.keys(WORDS);
+
+/* ---------- state kept across a reload ---------- */
+const hot = window.claude?.hot;
+let state = {found:[], pos:[0,10], yaw:0, step:-1};
+function save(){ try{localStorage.setItem('jg-found',JSON.stringify(state.found))}catch(e){} }
+
+function boot(saved){
+ if(saved && saved.found) state = Object.assign(state, saved);
+ else { try{const f=JSON.parse(localStorage.getItem('jg-found')||'[]'); if(Array.isArray(f)) state.found=f.filter(k=>WORDS[k])}catch(e){} }
+ document.fonts.load('700 40px "Noto Sans"').catch(()=>{}).then(()=>document.fonts.ready).then(start, start);
+}
+hot?.snapshot?.(() => ({found:state.found, pos:[rig.position.x,rig.position.z], yaw:dYaw, step:lesson.active?lesson.step:-1}));
+
+/* ---------- renderer, scene, player ---------- */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+renderer.xr.setFoveation?.(1);
+const scene = new THREE.Scene();
+const SKY = 0xbfdfe6;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 30, 85);
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.05, 200);
+const rig = new THREE.Group(); scene.add(rig); rig.add(camera);
+camera.position.set(0,1.6,0);
+scene.add(new THREE.HemisphereLight(0xfff4dc, 0x6b5a3a, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(8,14,6); scene.add(sun);
+
+const mats = {};
+const M = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({color:c, flatShading:true}));
+const mesh = (geo, c, x=0, y=0, z=0) => { const m = new THREE.Mesh(geo, typeof c==='number'?M(c):c); m.position.set(x,y,z); return m; };
+const rot = (m,x=0,y=0,z=0) => { m.rotation.set(x,y,z); return m; };
+const grp = (...kids) => { const g = new THREE.Group(); kids.forEach(k=>g.add(k)); return g; };
+const C = {ochre:0xc07a2c, robe:0xb8662a, skin:0xb08060, wood:0x7a5230, dark:0x3b2a1c, leaf:0x4f7d3a, leaf2:0x3d6b34, leaf3:0x5f8f3f, stone:0x9a958a, sand:0xd8c49a, clay:0xa95b3a, water:0x4f8fa8, white:0xf2efe6, thatch:0xc9a860, plaster:0xe6d8bc, roof:0x8a4b2e, ground:0xa8a26a};
+
+/* ---------- interactables ---------- */
+const things = [];       // roots that can be pointed at
+function add(obj, word, opt={}){
+ obj.userData.word = word; obj.userData.grab = !!opt.grab;
+ obj.traverse(o=>{ if(o.isMesh) o.userData.root = obj; });
+ if(opt.at) obj.position.set(...opt.at);
+ if(opt.ry) obj.rotation.y = opt.ry;
+ if(opt.s) obj.scale.setScalar(opt.s);
+ scene.add(obj); things.push(obj); return obj;
+}
+
+/* ---------- builders (origin at the base) ---------- */
+function tree(kind){
+ const g = new THREE.Group();
+ if(kind==='sala'){
+  g.add(mesh(new THREE.CylinderGeometry(.18,.3,6,7), C.wood, 0,3,0));
+  [[0,6,0,1.9],[1,5.2,.4,1.4],[-.9,5.4,-.3,1.5],[.2,7.2,-.2,1.3]].forEach(([x,y,z,r],i)=>g.add(mesh(new THREE.IcosahedronGeometry(r,0), [C.leaf,C.leaf2,C.leaf3][i%3], x,y,z)));
+ } else if(kind==='assattha'){
+  g.add(mesh(new THREE.CylinderGeometry(.45,.8,3.4,8), C.wood, 0,1.7,0));
+  [[1.2,3.2,0,.9],[-1.1,3.3,.3,.9]].forEach(([x,y,z])=>{const b=mesh(new THREE.CylinderGeometry(.15,.25,2.4,6),C.wood,x*.6,y,z);b.rotation.z=-x*.6;g.add(b)});
+  const can = mesh(new THREE.IcosahedronGeometry(3,1), C.leaf2, 0,5.4,0); can.scale.set(1.35,.75,1.35); g.add(can);
+  const can2 = mesh(new THREE.IcosahedronGeometry(2.2,0), C.leaf3, .8,6.4,.4); can2.scale.set(1.3,.7,1.3); g.add(can2);
+ } else {
+  g.add(mesh(new THREE.CylinderGeometry(.22,.32,2.2,7), C.wood, 0,1.1,0));
+  const can = mesh(new THREE.DodecahedronGeometry(2.1,0), C.leaf2, 0,3.6,0); can.scale.set(1,.85,1); g.add(can);
+  for(let i=0;i<9;i++){const a=i*2.3, r=1.7+(i%3)*.15; g.add(mesh(new THREE.SphereGeometry(.13,6,4), 0xe0a63a, Math.cos(a)*r, 2.6+(i%4)*.35, Math.sin(a)*r));}
+ }
+ return g;
+}
+function monk(sitting, s=1){
+ const g = new THREE.Group();
+ if(sitting){
+  g.add(mesh(new THREE.CylinderGeometry(.42,.46,.22,10), C.robe, 0,.11,0));
+  g.add(mesh(new THREE.ConeGeometry(.32,.75,10), C.ochre, 0,.55,0));
+  g.add(mesh(new THREE.SphereGeometry(.12,10,8), C.skin, 0,1.0,0));
+  g.add(mesh(new THREE.SphereGeometry(.09,8,6), C.skin, 0,.32,.26)); // hands in the lap
+ } else {
+  g.add(mesh(new THREE.CylinderGeometry(.17,.27,1.42,10), C.ochre, 0,.71,0));
+  g.add(mesh(new THREE.SphereGeometry(.12,10,8), C.skin, 0,1.58,0));
+ }
+ g.scale.setScalar(s); return g;
+}
+function buddha(){
+ const g = monk(true, 1.35);
+ const halo = new THREE.Mesh(new THREE.TorusGeometry(.24,.018,6,32), new THREE.MeshBasicMaterial({color:0xfff1c2}));
+ halo.position.set(0,1.02,-.08); g.add(halo);
+ g.add(mesh(new THREE.SphereGeometry(.055,8,6), C.dark, 0,1.12,0)); // topknot
+ return g;
+}
+function hut(w,h,roofC){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.BoxGeometry(w,h,w), C.plaster, 0,h/2,0));
+ const r = mesh(new THREE.ConeGeometry(w*.85, w*.6, 4), roofC, 0,h+w*.3,0); r.rotation.y = Math.PI/4; g.add(r);
+ g.add(mesh(new THREE.BoxGeometry(w*.3,h*.65,.05), C.dark, 0,h*.33,w/2+.01));
+ return g;
+}
+function gandhakuti(){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.BoxGeometry(6.5,.45,5.5), C.stone, 0,.22,0));
+ g.add(mesh(new THREE.BoxGeometry(4.4,3,3.8), C.plaster, 0,1.95,0));
+ const r = mesh(new THREE.ConeGeometry(3.8,2.6,4), C.roof, 0,4.75,0); r.rotation.y = Math.PI/4; g.add(r);
+ g.add(mesh(new THREE.ConeGeometry(.25,.7,6), 0xd9b25a, 0,6.3,0));
+ g.add(mesh(new THREE.BoxGeometry(1.3,2.1,.06), C.dark, 0,1.5,1.92));
+ g.add(mesh(new THREE.BoxGeometry(2.4,.2,.7), C.stone, 0,.1,3.05));
+ [-1.7,1.7].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.14,.16,3,8), C.white, x,1.95,2.05)));
+ return g;
+}
+function gate(){
+ const g = new THREE.Group();
+ [-1.8,1.8].forEach(x=>g.add(mesh(new THREE.BoxGeometry(.35,4,.35), C.wood, x,2,0)));
+ g.add(mesh(new THREE.BoxGeometry(4.6,.3,.45), C.wood, 0,3.7,0));
+ g.add(mesh(new THREE.BoxGeometry(4.2,.22,.35), C.wood, 0,3.15,0));
+ return g;
+}
+function bowl(){
+ const g = new THREE.Group();
+ const b = mesh(new THREE.SphereGeometry(.14,14,7,0,Math.PI*2,Math.PI/2,Math.PI/2), 0x2b2622, 0,.14,0);
+ b.material = new THREE.MeshLambertMaterial({color:0x2b2622, side:THREE.DoubleSide}); g.add(b);
+ g.add(rot(mesh(new THREE.TorusGeometry(.14,.012,5,20), 0x1a1612, 0,.14,0), Math.PI/2));
+ return g;
+}
+function pot(){
+ const pts = [[0,0],[.12,.01],[.2,.1],[.23,.22],[.18,.34],[.1,.4],[.11,.46],[.13,.48]].map(([x,y])=>new THREE.Vector2(x,y));
+ const m = new THREE.Mesh(new THREE.LatheGeometry(pts,14), new THREE.MeshLambertMaterial({color:C.clay, side:THREE.DoubleSide}));
+ return grp(m);
+}
+function strainer(){
+ const g = new THREE.Group();
+ g.add(rot(mesh(new THREE.TorusGeometry(.16,.015,5,20), C.wood, 0,.02,0), Math.PI/2));
+ const cloth = mesh(new THREE.ConeGeometry(.16,.14,14,1,true), 0xe9e1cc, 0,.08,0); cloth.rotation.x = Math.PI; cloth.material = new THREE.MeshLambertMaterial({color:0xe9e1cc, side:THREE.DoubleSide});
+ g.add(cloth); g.children.forEach(c=>c.position.y += .14); return g;
+}
+function lamp(){
+ const g = new THREE.Group();
+ const b = mesh(new THREE.SphereGeometry(.09,10,6), C.clay, 0,.035,0); b.scale.set(1,.4,1); g.add(b);
+ g.add(mesh(new THREE.ConeGeometry(.03,.09,6), new THREE.MeshBasicMaterial({color:0xffd36b}), .06,.1,0));
+ return g;
+}
+function broom(){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.CylinderGeometry(.02,.02,1.1,5), C.wood, 0,.75,0));
+ g.add(mesh(new THREE.ConeGeometry(.16,.4,8), C.thatch, 0,.2,0));
+ return g;
+}
+function cart(){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.BoxGeometry(1.6,.25,2.4), C.wood, 0,.95,0));
+ [[-.95,-.6],[.95,-.6]].forEach(([x,z])=>{const w=mesh(new THREE.CylinderGeometry(.6,.6,.12,12), C.dark, x,.6,z); w.rotation.z=Math.PI/2; g.add(w)});
+ const pole = mesh(new THREE.BoxGeometry(.12,.12,2.4), C.wood, 0,.85,2.3); g.add(pole);
+ [[-.5,.55],[.5,.55]].forEach(([x,y])=>g.add(mesh(new THREE.BoxGeometry(.08,.5,.08), C.wood, x,y+.6,1.1)));
+ return g;
+}
+function ox(){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.BoxGeometry(.8,.85,1.8), 0xe8e0cf, 0,1.1,0));
+ g.add(mesh(new THREE.SphereGeometry(.3,8,6), 0xe8e0cf, 0,1.6,.5));         // hump
+ g.add(mesh(new THREE.BoxGeometry(.45,.5,.6), 0xded5c2, 0,1.25,1.15));       // head
+ [-.18,.18].forEach(x=>{const h=mesh(new THREE.ConeGeometry(.05,.35,5), C.dark, x,1.65,1.1); h.rotation.z = x>0?-.4:.4; g.add(h)});
+ [[-.28,-.7],[.28,-.7],[-.28,.65],[.28,.65]].forEach(([x,z])=>g.add(mesh(new THREE.BoxGeometry(.16,.7,.16), 0xd8cfbc, x,.35,z)));
+ return g;
+}
+function peacock(){
+ const g = new THREE.Group();
+ const b = mesh(new THREE.SphereGeometry(.2,10,8), 0x2a5f8a, 0,.45,0); b.scale.set(.8,1,1.3); g.add(b);
+ g.add(mesh(new THREE.CylinderGeometry(.04,.06,.35,6), 0x2a5f8a, 0,.72,.18));
+ g.add(mesh(new THREE.SphereGeometry(.07,8,6), 0x2a5f8a, 0,.92,.22));
+ g.add(mesh(new THREE.ConeGeometry(.02,.1,4), 0x1a3b55, 0,1.04,.22));
+ const tail = new THREE.Mesh(new THREE.CircleGeometry(.75,16,0,Math.PI), new THREE.MeshLambertMaterial({color:0x3f7a45, side:THREE.DoubleSide}));
+ tail.position.set(0,.45,-.2); g.add(tail);
+ for(let i=0;i<9;i++){const a=.15+i*(Math.PI-.3)/8; const e=mesh(new THREE.CircleGeometry(.06,10), new THREE.MeshLambertMaterial({color:0x1d2f5a,side:THREE.DoubleSide}), Math.cos(a)*.6,.45+Math.sin(a)*.6,-.19); g.add(e);}
+ [-.07,.07].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.012,.012,.3,4), 0x6b5a3a, x,.15,0)));
+ return g;
+}
+function monkey(){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.SphereGeometry(.2,8,6), 0x7a5a3c, 0,.22,0));
+ g.add(mesh(new THREE.SphereGeometry(.13,8,6), 0x8a6a4a, 0,.5,.05));
+ g.add(mesh(new THREE.SphereGeometry(.07,6,5), 0xc9a27e, 0,.48,.15));
+ const t = mesh(new THREE.TorusGeometry(.22,.03,5,12,Math.PI*1.2), 0x7a5a3c, 0,0,-.25); t.rotation.y = Math.PI/2; g.add(t);
+ return g;
+}
+function rock(){ const m = mesh(new THREE.DodecahedronGeometry(.6,0), C.stone, 0,.35,0); m.scale.set(1.4,.7,1); return grp(m); }
+function log(len=1.3, r=.09){ const m = mesh(new THREE.CylinderGeometry(r,r,len,7), C.wood, 0,r,0); m.rotation.z = Math.PI/2; return grp(m); }
+function branch(){
+ const g = new THREE.Group();
+ const a = mesh(new THREE.CylinderGeometry(.03,.05,1.2,5), C.wood, 0,.05,0); a.rotation.z = Math.PI/2; g.add(a);
+ [[.2,.35],[-.25,-.4],[.4,-.3]].forEach(([x,r])=>{const b=mesh(new THREE.CylinderGeometry(.015,.025,.5,4), C.wood, x,.05,r*.4); b.rotation.set(Math.PI/2,0,r); g.add(b); g.add(mesh(new THREE.IcosahedronGeometry(.08,0), C.leaf, x+r*.25,.08,r*.9));});
+ return g;
+}
+function leaves(){
+ const g = new THREE.Group();
+ for(let i=0;i<7;i++){const l=mesh(new THREE.CircleGeometry(.14,8), new THREE.MeshLambertMaterial({color:[C.leaf,C.leaf3,0x8a7a3a][i%3], side:THREE.DoubleSide}), Math.cos(i*1.9)*.18,.02+i*.012,Math.sin(i*1.9)*.18); l.scale.set(1,1.8,1); l.rotation.set(-Math.PI/2,0,i); g.add(l);}
+ return g;
+}
+function grassBundle(){
+ const g = new THREE.Group();
+ for(let i=0;i<10;i++){const s=mesh(new THREE.CylinderGeometry(.008,.008,.9,3), 0xc8b46a, Math.cos(i)*.04,.12,Math.sin(i)*.04); s.rotation.z = Math.PI/2+(i-5)*.03; g.add(s);}
+ const tie = mesh(new THREE.TorusGeometry(.06,.012,4,10), C.wood, 0,.12,0); tie.rotation.y = Math.PI/2; g.add(tie);
+ return g;
+}
+function raft(len=2.2){
+ const g = new THREE.Group();
+ for(let i=0;i<7;i++){const l=mesh(new THREE.CylinderGeometry(.11,.11,len,7), C.wood, (i-3)*.23,.11,0); l.rotation.x = Math.PI/2; g.add(l);}
+ [-.7,.7].forEach(z=>g.add(mesh(new THREE.BoxGeometry(1.7,.05,.08), C.dark, 0,.23,z*len/2.2)));
+ return g;
+}
+function robeLine(){
+ const g = new THREE.Group();
+ [-1,1].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.04,.04,1.8,5), C.wood, x,.9,0)));
+ g.add(rot(mesh(new THREE.CylinderGeometry(.02,.02,2.1,4), C.wood, 0,1.75,0), 0,0,Math.PI/2));
+ const cl = mesh(new THREE.PlaneGeometry(1.5,1.1), new THREE.MeshLambertMaterial({color:C.ochre, side:THREE.DoubleSide}), 0,1.2,0); g.add(cl);
+ return g;
+}
+function foldedRobe(){ return grp(mesh(new THREE.BoxGeometry(.4,.1,.3), C.robe, 0,.05,0), mesh(new THREE.BoxGeometry(.38,.04,.28), C.ochre, 0,.12,0)); }
+function lotuses(){
+ const g = new THREE.Group();
+ [[0,0],[.9,.5],[-.7,.8],[.4,-1.1],[-1.2,-.4]].forEach(([x,z],i)=>{
+  g.add(mesh(new THREE.CylinderGeometry(.32,.32,.02,10), C.leaf3, x+.3,.0,z+.2));
+  for(let p=0;p<6;p++){const pt=mesh(new THREE.ConeGeometry(.07,.22,4), 0xe79ab0, x+Math.cos(p)*.07,.12,z+Math.sin(p)*.07); pt.rotation.set(Math.sin(p)*.5,0,-Math.cos(p)*.5); g.add(pt);}
+ });
+ return g;
+}
+function mat(){ return grp(mesh(new THREE.BoxGeometry(.95,.03,.95), 0x8a6d4a, 0,.015,0)); }
+function toothStick(){ const m = mesh(new THREE.CylinderGeometry(.012,.014,.22,5), 0xc9a978, 0,.012,0); m.rotation.z = Math.PI/2; return grp(m); }
+function upasaka(){
+ const g = new THREE.Group();
+ g.add(mesh(new THREE.CylinderGeometry(.18,.26,1.45,10), C.white, 0,.72,0));
+ g.add(mesh(new THREE.SphereGeometry(.13,10,8), C.skin, 0,1.6,0));
+ g.add(mesh(new THREE.BoxGeometry(.08,.18,.08), C.skin, 0,1.22,.2)); // hands joined
+ return g;
+}
+
+/* ---------- canvas text ---------- */
+function textCanvas(w,h,draw){ const cv = document.createElement('canvas'); cv.width=w; cv.height=h; const g = cv.getContext('2d'); draw(g,w,h); return cv; }
+function wrap(g,text,x,y,maxW,lh){ const words = text.split(' '); let line=''; for(const wd of words){ const t = line?line+' '+wd:wd; if(g.measureText(t).width>maxW && line){ g.fillText(line,x,y); y+=lh; line=wd; } else line=t; } if(line) g.fillText(line,x,y); return y+lh; }
+function boxFrame(g,w,h,dashed){ g.fillStyle='#fffaf0'; g.fillRect(0,0,w,h); g.strokeStyle='#1d1a14'; g.lineWidth=14; if(dashed) g.setLineDash([28,16]); g.strokeRect(7,7,w-14,h-14); g.setLineDash([]); }
+function planeFrom(cv, wM){ const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(wM, wM*cv.height/cv.width), new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide})); m.userData.tex = tex; return m; }
+function smallLabel(text, wM=.5){ return planeFrom(textCanvas(512,128,(g,w,h)=>{ g.fillStyle='rgba(255,250,240,.95)'; g.fillRect(0,0,w,h); g.strokeStyle='#1d1a14'; g.lineWidth=8; g.strokeRect(4,4,w-8,h-8); g.fillStyle='#1d1a14'; g.font=`700 52px ${FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,h/2+2,w-30); }), wM); }
+
+/* ---------- the word card ---------- */
+const cardCv = document.createElement('canvas'); cardCv.width=1024; cardCv.height=560;
+const card = planeFrom(cardCv, .9); card.renderOrder = 10; card.material.depthTest = false; card.visible = false; scene.add(card);
+const pin = new THREE.Group();
+const pinCone = new THREE.Mesh(new THREE.ConeGeometry(.07,.18,4), new THREE.MeshBasicMaterial({color:0xffffff, depthTest:false}));
+pinCone.rotation.x = Math.PI; pin.add(pinCone);
+const pinEdge = new THREE.LineSegments(new THREE.EdgesGeometry(pinCone.geometry), new THREE.LineBasicMaterial({color:0x000000, depthTest:false}));
+pinEdge.rotation.x = Math.PI; pin.add(pinEdge); pin.renderOrder = 11; pin.visible = false; scene.add(pin);
+let cardWord = null, cardHeld = false;
+function drawCard(id, held){
+ const w = WORDS[id], g = cardCv.getContext('2d'), W=1024, H=560;
+ boxFrame(g,W,H,false);
+ g.fillStyle='#1d1a14'; g.textBaseline='alphabetic'; g.textAlign='left';
+ g.font=`800 128px ${FONT}`; g.fillText(w.pali, 52, 160, W-104);
+ g.font=`700 44px ${FONT}`; g.fillText('say', 52, 250); g.font=`400 44px ${FONT}`; wrap(g, w.pron, 170, 250, W-220, 52);
+ g.font=`700 44px ${FONT}`; g.fillText('means', 52, 370); g.font=`400 44px ${FONT}`; wrap(g, w.gloss, 210, 370, W-260, 52);
+ g.fillRect(52, 452, W-104, 4);
+ g.font=`400 30px ${FONT}`; g.fillText('Digital Pāḷi Dictionary: '+w.dpd, 52, 500, W-104);
+ g.textAlign='right'; g.fillText((held?'held · ':'')+`found ${state.found.length} of ${WORD_IDS.length}`, W-52, 538);
+ card.userData.tex.needsUpdate = true;
+}
+const cardPt = new THREE.Vector3();
+function showCard(root, held, point){
+ if(point) cardPt.copy(point);
+ const id = root.userData.word;
+ if(!state.found.includes(id)){ state.found.push(id); save(); renderWordList(); }
+ if(cardWord!==root || cardHeld!==held){ drawCard(id, held); cardWord = root; cardHeld = held; }
+ card.visible = pin.visible = true; cardTimer = 8;
+}
+let cardTimer = 0;
+const box3 = new THREE.Box3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+function placeCard(){
+ if(!cardWord) return;
+ box3.setFromObject(cardWord);
+ const top = box3.max.y, cx = (box3.min.x+box3.max.x)/2, cz = (box3.min.z+box3.max.z)/2;
+ camera.getWorldPosition(v1);
+ const big = top > 2.4;
+ // tall things: card floats at eye height between you and the thing
+ if(big){ v2.set(cardPt.x-v1.x,0,cardPt.z-v1.z); const d=Math.max(v2.length(),.01); v2.multiplyScalar(Math.min(2.2,d*.6)/d); card.position.set(v1.x+v2.x, v1.y+.15, v1.z+v2.z); pin.position.set(v1.x+v2.x, v1.y-.25, v1.z+v2.z); }
+ else { card.position.set(cx, top+.62, cz); pin.position.set(cx, top+.14, cz); }
+ card.lookAt(v1.x, card.position.y, v1.z);
+ pin.rotation.y += .03;
+ const d = card.position.distanceTo(v1); card.scale.setScalar(THREE.MathUtils.clamp(d/2.2,.55,2.4));
+}
+
+/* ---------- world ---------- */
+function buildWorld(){
+ const ground = mesh(new THREE.CircleGeometry(90,48), C.ground); ground.rotation.x = -Math.PI/2; scene.add(ground);
+ const path = mesh(new THREE.BoxGeometry(2.2,.03,26), C.sand, 0,.015,2); scene.add(path);
+ const plaza = mesh(new THREE.CylinderGeometry(5.5,5.5,.03,24), C.sand, 0,.02,-3.5); scene.add(plaza);
+ // river, shore and far bank
+ add(mesh(new THREE.BoxGeometry(160,.06,7), C.water, 0,.03,-23.5), 'nadi');
+ add(mesh(new THREE.BoxGeometry(160,.08,1.6), 0xcdb98c, 0,.04,-19.6), 'tira');
+ // gate and sign
+ add(gate(), 'dvara', {at:[0,0,15]});
+ const sign = smallLabel('Jetavana', 2.2); sign.position.set(0,4.35,15.05); sign.rotation.y = Math.PI; const sg = grp(sign); add(sg,'jetavana');
+ const sign2 = smallLabel('Jetavana', 2.2); sign2.position.set(0,4.35,14.95); sg.add(sign2); sign2.traverse(o=>o.userData.root=sg);
+ add(cart(), 'sakata', {at:[5.2,0,19.5], ry:.3});
+ add(ox(), 'gona', {at:[5.9,0,23.2], ry:.3});
+ add(upasaka(), 'upasaka', {at:[1.8,0,12.5], ry:Math.PI*.9});
+ // the Buddha's dwelling and the teaching place
+ add(gandhakuti(), 'gandhakuti', {at:[0,0,-11]});
+ add(lamp(), 'dipa', {grab:true, at:[-.9,.2,-7.95]});
+ add(lamp(), 'dipa', {grab:true, at:[.9,.2,-7.95]});
+ add(tree('assattha'), 'assattha', {at:[-7,0,-6.5]});
+ add(grp(mesh(new THREE.BoxGeometry(1.3,.42,1.3), C.stone, 0,.21,0), mesh(new THREE.BoxGeometry(1.1,.06,1.1), 0x9a3c2a, 0,.45,0)), 'asana', {at:[0,0,-5.2]});
+ add(buddha(), 'bhagavant', {at:[0,.48,-5.2]});
+ [-56,-28,28,56].forEach((a,i)=>{
+  const r = a*Math.PI/180, x = Math.sin(r)*3.3, z = -5.2+Math.cos(r)*3.3, face = Math.atan2(-x, -5.2-z);
+  add(mat(), 'nisidana', {at:[x,0,z], ry:face});
+  add(monk(true), 'bhikkhu', {at:[x,.03,z], ry:face});
+  add(bowl(), 'patta', {grab:true, at:[x+Math.cos(face)*.65, 0, z-Math.sin(face)*.65]});
+ });
+ add(mat(), 'nisidana', {at:[0,0,-1.6]});   // your mat
+ // walking path with a monk
+ add(mesh(new THREE.BoxGeometry(1.3,.05,13), 0xcfb98a, -10,.025,0), 'cankama');
+ walker = add(monk(false), 'bhikkhu', {at:[-10,0,0]});
+ // huts and daily things
+ add(hut(2.4,2.1,C.thatch), 'kuti', {at:[-13,0,-12], ry:.4});
+ add(hut(2.4,2.1,C.thatch), 'kuti', {at:[13,0,-10], ry:-.5});
+ add(hut(2.2,2,C.thatch), 'kuti', {at:[-15,0,6], ry:1.3});
+ add(robeLine(), 'civara', {at:[-10.5,0,-14.5], ry:.4});
+ add(foldedRobe(), 'civara', {grab:true, at:[-12.2,0,-10.2], ry:.4});
+ add(pot(), 'kumbha', {grab:true, at:[11.4,0,-8.3]});
+ add(strainer(), 'parissavana', {grab:true, at:[12.1,0,-8.1]});
+ add(broom(), 'sammajjani', {grab:true, at:[14.4,0,-9.4], ry:.2});
+ scene.add(mesh(new THREE.BoxGeometry(.4,.35,.3), C.wood, 11.8,.175,-7.6));
+ add(toothStick(), 'dantakattha', {grab:true, at:[11.8,.35,-7.6]});
+ // pond
+ add(grp(mesh(new THREE.CylinderGeometry(3.2,3.2,.08,28), C.water, 0,.04,0), rot(mesh(new THREE.TorusGeometry(3.25,.18,5,28), C.stone, 0,.08,0), Math.PI/2)), 'pokkharani', {at:[9,0,4]});
+ add(lotuses(), 'paduma', {at:[9,.09,4]});
+ add(rock(), 'sila', {at:[5,0,6.6]});
+ add(peacock(), 'mora', {at:[6.5,0,1.5], ry:-.6});
+ // trees
+ [[-5,8],[5.5,10],[-6,-1],[16,2],[-17,-4],[8,-15],[-8,-17],[18,-14],[-19,10],[12,13]].forEach(([x,z])=>add(tree('sala'),'sala',{at:[x,0,z], ry:x}));
+ [[14.5,7.5],[-12,13]].forEach(([x,z])=>add(tree('amba'),'amba',{at:[x,0,z]}));
+ add(monkey(), 'makkata', {at:[-5.2,4.6,8.9], ry:2.4});
+ [[-20,-30],[-8,-31],[6,-29],[19,-31],[30,-30]].forEach(([x,z])=>{const t=tree('sala'); t.position.set(x,0,z); t.rotation.y=x; scene.add(t);});
+ // raft and what it is made of, by the shore
+ add(raft(), 'kulla', {at:[4,0,-19.2], ry:Math.PI/2+.1});
+ add(log(), 'kattha', {grab:true, at:[-3,0,-17.8], ry:.3});
+ add(log(1.1,.08), 'kattha', {grab:true, at:[-3.2,0,-17.5], ry:-.2});
+ add(branch(), 'sakha', {grab:true, at:[-1.8,0,-17.6], ry:.8});
+ add(leaves(), 'palasa', {grab:true, at:[-4.2,0,-17.2]});
+ add(grassBundle(), 'tina', {grab:true, at:[-2.4,0,-16.8], ry:1.2});
+ // grass tufts
+ const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(.08,.35,4), M(0x6f8f3a), 500), mx = new THREE.Matrix4();
+ let n=0, seed=7; const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ while(n<500){ const x=(rnd()-.5)*70, z=(rnd()-.5)*36-2; if(Math.abs(x)<2 && z>-8) continue; if(Math.hypot(x,z+3.5)<6) continue; if(Math.hypot(x-9,z-4)<3.6) continue; mx.makeTranslation(x,.17,z); tuft.setMatrixAt(n++, mx); }
+ scene.add(tuft);
+ // lesson sign
+ lessonSign = planeFrom(textCanvas(768,384,(g,w,h)=>{ boxFrame(g,w,h,true); g.fillStyle='#1d1a14'; g.textAlign='center'; g.font=`800 70px ${FONT}`; g.fillText('▶ Raft lesson',w/2,140); g.font=`400 40px ${FONT}`; wrap(g,'Point here and pull the trigger, or click, to sit with the monks and listen.',w/2,215,w-90,50); }), 1.3);
+ lessonSign.position.set(3.4,1.35,.4); lessonSign.rotation.y = -.7; lessonSign.userData.button='start'; scene.add(lessonSign);
+ const post = mesh(new THREE.CylinderGeometry(.04,.04,.75,6), C.wood, 3.4,.37,.38); scene.add(post);
+}
+let walker, lessonSign;
+
+/* ---------- raft lesson ---------- */
+const STEPS = [
+ {pali:'nittharaṇatthāya, no gahaṇatthāya', en:'"I will teach you the Dhamma as like a raft: for crossing over, not for holding on to. Listen well."', note:'Pāḷi wording as DPD quotes it from MN 38, where the Buddha recalls this simile.'},
+ {pali:'udakaṇṇava · a great expanse of water', en:'A traveller on a long road comes to a great expanse of water.'},
+ {pali:'orima tīra · pārima tīra', en:'This near shore is risky and frightening. The far shore is safe. There is no ferry and no bridge across.'},
+ {pali:'tiṇa · kaṭṭha · sākhā · palāsa', en:'So he gathers grass, sticks, branches and leaves.'},
+ {pali:'kulla · raft', en:'He binds them into a raft and, paddling with his hands and feet, crosses safely to the far shore.'},
+ {pali:'?', en:'On the far shore he thinks: "This raft served me well. Should I lift it onto my head and carry it wherever I go?"'},
+ {pali:'no, bhante', en:'"No, venerable sir," the monks answer. Instead he drags it up on the bank, or sinks it, and goes on his way.'},
+ {pali:"kull'ūpamaṃ vo, bhikkhave, dhammaṃ desitaṃ ājānantehi dhammā'pi vo pahātabbā pag'eva adhammā", en:'Knowing the Dhamma taught as like a raft, you should let go even of good teachings, how much more of what is not the Dhamma.', note:'Pāḷi as DPD quotes it from MN 22.'}
+];
+const lesson = {active:false, step:0, t:0};
+const L = {};   // lesson objects
+const capCv = document.createElement('canvas'); capCv.width=1280; capCv.height=720;
+function buildLesson(){
+ const g = new THREE.Group(); g.position.set(0,1.95,-3.45); g.visible = false; scene.add(g); L.root = g;
+ const d = new THREE.Group(); d.scale.setScalar(.95); g.add(d); L.d = d;
+ L.water = mesh(new THREE.BoxGeometry(1.4,.05,.8), C.water, 0,0,0); d.add(L.water);
+ L.near = mesh(new THREE.BoxGeometry(.6,.12,.8), 0x8a7550, -1,.0,0); d.add(L.near);
+ L.far = mesh(new THREE.BoxGeometry(.6,.12,.8), 0x9bb36a, 1,.0,0); d.add(L.far);
+ L.spikes = new THREE.Group(); for(let i=0;i<6;i++){ L.spikes.add(mesh(new THREE.ConeGeometry(.035,.2,4), 0x4a3a2a, -1.2+(i%3)*.18, .1, -.25+Math.floor(i/3)*.45)); } d.add(L.spikes);
+ L.trees = new THREE.Group(); [[.85,-.25],[1.15,.2],[1.2,-.3]].forEach(([x,z])=>{ L.trees.add(mesh(new THREE.CylinderGeometry(.015,.02,.14,5), C.wood, x,.12,z)); L.trees.add(mesh(new THREE.IcosahedronGeometry(.08,0), C.leaf, x,.24,z)); }); d.add(L.trees);
+ L.man = grp(mesh(new THREE.CylinderGeometry(.03,.045,.15,8), C.white, 0,.075,0), mesh(new THREE.SphereGeometry(.035,8,6), C.skin, 0,.19,0)); d.add(L.man);
+ L.mats = [grassBundle(), log(.35,.025), branch(), leaves()]; L.mats.forEach(m=>{ m.scale.setScalar(m===L.mats[1]?1:.3); d.add(m); });
+ L.raft = raft(.5); L.raft.scale.set(.25,.25,.5); d.add(L.raft);
+ L.q = smallLabel('?',.25); d.add(L.q);
+ L.labels = [ ['udakaṇṇava',0,.16,.42], ['orima tīra: risky',-1,.32,.42], ['pārima tīra: safe',1,.4,.42], ['tiṇa',-1.25,.38,0], ['kaṭṭha',-1.05,.48,0], ['sākhā',-.85,.38,0], ['palāsa',-.65,.48,0], ['kulla',0,.32,.42] ].map(([t,x,y,z])=>{ const p=smallLabel(t,.42); p.position.set(x,y,z); d.add(p); return p; });
+ L.cap = planeFrom(capCv, 1.45); L.cap.position.set(-1.35,1.6,-2.55); L.cap.visible=false; scene.add(L.cap);
+ const btn = (txt,id,x,y,z,w) => { const b = planeFrom(textCanvas(512,176,(c,W,H)=>{ boxFrame(c,W,H,id==='end'); c.fillStyle='#1d1a14'; c.textAlign='center'; c.textBaseline='middle'; c.font=`800 64px ${FONT}`; c.fillText(txt,W/2,H/2+4); }), w); b.position.set(x,y,z); b.userData.button=id; scene.add(b); b.visible=false; return b; };
+ L.btns = [btn('◀ Back (B)','back',-1.75,.98,-2.45,.5), btn('Next (A) ▶','next',-1.1,.98,-2.3,.5), btn('✕ End','end',1.35,.98,-2.35,.36)];
+}
+function drawCaption(){
+ const s = STEPS[lesson.step], g = capCv.getContext('2d'), W=1280, H=720;
+ boxFrame(g,W,H,false); g.fillStyle='#1d1a14'; g.textAlign='left'; g.textBaseline='alphabetic';
+ g.font=`700 34px ${FONT}`; g.fillText(`Raft simile · step ${lesson.step+1} of ${STEPS.length}`, 56, 74);
+ g.font=`800 ${s.pali.length>60?52:72}px ${FONT}`; let y = wrap(g, s.pali, 56, 170, W-112, s.pali.length>60?62:84);
+ g.font=`400 46px ${FONT}`; y = wrap(g, s.en, 56, y+18, W-112, 58);
+ g.font=`400 28px ${FONT}`; g.fillText(s.note || 'Told in my own words from MN 22, the Alagaddūpama Sutta.', 56, H-40, W-112);
+ L.cap.userData.tex.needsUpdate = true;
+}
+const ease = x => { x = Math.min(Math.max(x,0),1); return x*x*(3-2*x); };
+const lerp = (a,b,t) => a+(b-a)*t;
+function poseLesson(){
+ const s = lesson.step, t = lesson.t, k = (a,b)=>ease((t-a)/(b-a));
+ const show = (o,v)=>{ o.visible = v; };
+ show(L.water, s>=1); show(L.near, s>=1); show(L.far, s>=1);
+ L.water.scale.set(1, s===1?Math.max(k(0,1),.01):1, 1);
+ show(L.spikes, s>=2); L.spikes.scale.y = s===2? Math.max(k(0,1.2),.01):1;
+ show(L.trees, s>=2); L.trees.scale.y = s===2? Math.max(k(.5,1.7),.01):1;
+ // traveller
+ let mx = -1.25, my = .06, mz = 0;
+ if(s===1) mx = lerp(-1.3,-.9,k(.3,2.5));
+ if(s===2||s===3) mx = -.9;
+ if(s===4){ mx = lerp(-.9,-.55,k(.2,1.2)); if(t>1.6) mx = lerp(-.55,.62,k(1.8,5.5)); my = t>1.6? .06+Math.sin(t*6)*.01 : .06; }
+ if(s===5) mx = .95;
+ if(s===6) mx = lerp(.95,1.2,k(1.6,4));
+ if(s===7) mx = 1.22;
+ L.man.position.set(mx,my,mz); show(L.man, s>=1);
+ // materials
+ const home = [[-1.2,.07,.15],[-1.05,.07,-.15],[-.85,.07,.2],[-.75,.07,-.2]];
+ L.mats.forEach((m,i)=>{
+  if(s<3){ m.visible=false; return; }
+  m.visible = s===3 || (s===4 && t<1.4);
+  const fly = s===3 ? k(i*.5, i*.5+1.2) : 1;
+  const [hx,hy,hz] = home[i];
+  m.position.set(lerp(hx-.4+i*.3, hx, fly), hy + (1-fly)*.7 + Math.sin(fly*Math.PI)*.15, lerp(hz+.5, hz, fly));
+  if(s===4){ const j = k(0,1.2); m.position.set(lerp(hx,-.55,j), hy, lerp(hz,0,j)); m.scale.setScalar((i===1?1:.3)*(1-j*.7)); } else m.scale.setScalar(i===1?1:.3);
+ });
+ L.labels.forEach((p,i)=>{ p.visible = (i===0&&s===1)||((i===1||i===2)&&s===2)||(i>=3&&i<=6&&s===3)||(i===7&&(s===4)); });
+ // raft
+ let rv = s>=4, rx=-.55, ry=.03, rs=1, rz=0, rrot=0;
+ if(s===4){ rs = k(.6,1.5); rx = t>1.6? lerp(-.55,.62,k(1.8,5.5)) : -.55; }
+ if(s===5){ rx = .95; ry = lerp(.03,.27,k(.3,1.5)); rrot = Math.sin(t*2)*.05; }
+ if(s===6){ const j=k(0,1.4); rx = lerp(.95,.78,j); ry = lerp(.27,.06,j); }
+ if(s===7){ rx = .78; ry=.06; rs = 1-k(.5,3)*.999; }
+ L.raft.visible = rv && rs>.01; L.raft.position.set(rx,ry,rz); L.raft.rotation.set(0,Math.PI/2,rrot); L.raft.scale.set(.25*Math.max(rs,.001),.25*Math.max(rs,.001),.5*Math.max(rs,.001));
+ if(s===4 && t>1.6) L.man.position.y = .1;
+ L.q.visible = s===5 && t>1.2; L.q.position.set(.95,.55+Math.sin(t*3)*.02,0);
+ // face the listener
+ camera.getWorldPosition(v1); L.root.lookAt(v1.x, L.root.position.y, v1.z); L.cap.lookAt(v1); L.btns.forEach(b=>b.lookAt(v1));
+ L.labels.concat([L.q]).forEach(p=>p.lookAt(v1));
+}
+function setStep(i){
+ lesson.step = THREE.MathUtils.clamp(i,0,STEPS.length-1); lesson.t = 0; drawCaption();
+ L.btns[0].material.opacity = lesson.step===0?.45:1;
+ L.btns[1].material.opacity = lesson.step===STEPS.length-1?.45:1;
+}
+function startLesson(fromSaved){
+ lesson.active = true; L.root.visible = true; L.cap.visible = true; L.btns.forEach(b=>b.visible=true); lessonSign.visible=false;
+ setStep(fromSaved ?? 0);
+ // take your seat on the mat among the monks, facing the Buddha
+ const camW = camera.getWorldPosition(v1).clone();
+ rig.position.x += 0 - camW.x; rig.position.z += -1.4 - camW.z;
+ if(renderer.xr.isPresenting){ camera.getWorldDirection(v2); const yawNow = Math.atan2(-v2.x,-v2.z); turnBy(0 - yawNow); }
+ else { dYaw = 0; dPitch = .1; }
+ $('bLesson').textContent = 'End raft lesson';
+}
+function endLesson(){ lesson.active=false; L.root.visible=false; L.cap.visible=false; L.btns.forEach(b=>b.visible=false); lessonSign.visible=true; $('bLesson').textContent='Start raft lesson'; }
+
+/* ---------- pointing, grabbing ---------- */
+const ray = new THREE.Raycaster(); ray.far = 40;
+const tmpM = new THREE.Matrix4();
+function pick(origin, dir){
+ ray.set(origin, dir);
+ const buttons = lesson.active ? L.btns : [lessonSign];
+ const hb = ray.intersectObjects(buttons.filter(b=>b.visible), false)[0];
+ const hits = ray.intersectObjects(things, true);
+ let h = null; for(const x of hits){ const r = x.object.userData.root; if(r && !r.userData.heldBy){ h = {root:r, dist:x.distance, point:x.point}; break; } }
+ if(hb && (!h || hb.distance < h.dist)) return {button:hb.object, dist:hb.distance};
+ return h;
+}
+function grab(root, holder, desktop){
+ root.userData.heldBy = holder; root.userData.vy = 0; root.userData.falling = false;
+ if(desktop){ camera.add(root); root.position.set(.28,-.32,-.85); root.rotation.set(0,0,0); }
+ else holder.attach(root);
+ showCard(root, true);
+}
+function drop(root){
+ root.userData.heldBy = null; scene.attach(root);
+ root.rotation.x = 0; root.rotation.z = 0; root.userData.falling = true; root.userData.vy = 0;
+}
+function press(btn){
+ const id = btn.userData.button;
+ if(id==='start') startLesson();
+ else if(id==='next') setStep(lesson.step+1);
+ else if(id==='back') setStep(lesson.step-1);
+ else if(id==='end') endLesson();
+}
+let hoverBtn = null;
+function markHover(btn){ if(hoverBtn===btn) return; if(hoverBtn) hoverBtn.scale.setScalar(1); hoverBtn = btn; if(btn) btn.scale.setScalar(1.12); }
+
+/* ---------- VR controllers ---------- */
+const ctrls = [0,1].map(i=>{
+ const c = renderer.xr.getController(i); rig.add(c);
+ const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-1)]), new THREE.LineDashedMaterial({color:0xffffff, dashSize:.06, gapSize:.04}));
+ line.computeLineDistances(); line.scale.z = 5; c.add(line); c.userData.line = line;
+ const dot = new THREE.Mesh(new THREE.RingGeometry(.02,.035,16), new THREE.MeshBasicMaterial({color:0xffffff, depthTest:false})); dot.visible=false; scene.add(dot); c.userData.dot = dot;
+ const g = renderer.xr.getControllerGrip(i); rig.add(g);
+ g.add(mesh(new THREE.BoxGeometry(.05,.04,.14), 0x2a2a2a, 0,0,.02));
+ c.addEventListener('connected', e=>{ c.userData.src = e.data; c.userData.hand = e.data.handedness; });
+ c.addEventListener('disconnected', ()=>{ c.userData.src = null; });
+ const down = ()=>{ const h = c.userData.hit; if(!h) return; if(h.button){ press(h.button); return; } if(h.root.userData.grab && !c.userData.held){ grab(h.root, c); c.userData.held = h.root; } else showCard(h.root,false); };
+ const up = ()=>{ if(c.userData.held){ drop(c.userData.held); c.userData.held = null; } };
+ c.addEventListener('selectstart', down); c.addEventListener('selectend', up);
+ c.addEventListener('squeezestart', down); c.addEventListener('squeezeend', up);
+ return c;
+});
+const Y = new THREE.Vector3(0,1,0);
+function turnBy(a){ const c = camera.getWorldPosition(new THREE.Vector3()); rig.position.sub(c).applyAxisAngle(Y,a).add(c); rig.rotation.y += a; }
+let snapReady = true; const prevBtn = {};
+function xrInput(dt){
+ for(const c of ctrls){
+  const src = c.userData.src; if(!src || !src.gamepad) continue;
+  const ax = src.gamepad.axes, bt = src.gamepad.buttons;
+  const x = ax[2]||0, y = ax[3]||0;
+  if(c.userData.hand==='left'){
+   if(Math.hypot(x,y)>.15){ camera.getWorldDirection(v2); v2.y=0; v2.normalize(); const side = new THREE.Vector3(-v2.z,0,v2.x); rig.position.addScaledVector(v2, -y*2.2*dt).addScaledVector(side, x*2.2*dt); }
+  } else {
+   if(snapReady && Math.abs(x)>.7){ turnBy(x>0?-Math.PI/6:Math.PI/6); snapReady=false; }
+   if(Math.abs(x)<.3) snapReady = true;
+   const a = bt[4]?.pressed, b = bt[5]?.pressed;
+   if(a && !prevBtn.a){ if(lesson.active) setStep(lesson.step+1); else startLesson(); }
+   if(b && !prevBtn.b && lesson.active) setStep(lesson.step-1);
+   prevBtn.a = a; prevBtn.b = b;
+  }
+ }
+}
+
+/* ---------- desktop and phone ---------- */
+let dYaw = 0, dPitch = 0; const keys = {}; let held = null;
+const touchMove = {x:0,y:0};
+addEventListener('keydown', e=>{
+ if(e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter')) return;
+ keys[e.key.toLowerCase()] = true;
+ const k = e.key.toLowerCase();
+ if(k==='l'){ lesson.active?endLesson():startLesson(); }
+ if(lesson.active && (k==='n'||k===' ')){ setStep(lesson.step+1); e.preventDefault(); }
+ if(lesson.active && k==='b') setStep(lesson.step-1);
+ if(k==='escape' && lesson.active) endLesson();
+});
+addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+let ptr = null;
+canvas.addEventListener('pointerdown', e=>{ canvas.setPointerCapture(e.pointerId); ptr = {id:e.pointerId, x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, move: e.pointerType==='touch' && e.clientX < innerWidth*.45}; });
+canvas.addEventListener('pointermove', e=>{
+ if(!ptr || ptr.id!==e.pointerId) return;
+ if(ptr.move){ touchMove.x = THREE.MathUtils.clamp((e.clientX-ptr.sx)/60,-1,1); touchMove.y = THREE.MathUtils.clamp((e.clientY-ptr.sy)/60,-1,1); }
+ else { dYaw -= (e.clientX-ptr.x)*.0045; dPitch = THREE.MathUtils.clamp(dPitch-(e.clientY-ptr.y)*.0045,-1.3,1.3); }
+ ptr.x = e.clientX; ptr.y = e.clientY;
+});
+canvas.addEventListener('pointerup', e=>{
+ if(!ptr) return; const moved = Math.hypot(e.clientX-ptr.sx, e.clientY-ptr.sy); ptr = null; touchMove.x = touchMove.y = 0;
+ if(moved < 8) desktopClick();
+});
+function desktopClick(){
+ if(held){ drop(held); held = null; return; }
+ const h = deskHit; if(!h) return;
+ if(h.button) press(h.button);
+ else if(h.root.userData.grab){ grab(h.root, camera, true); held = h.root; }
+ else showCard(h.root,false);
+}
+let deskHit = null;
+function deskInput(dt){
+ camera.rotation.set(dPitch, dYaw, 0, 'YXZ');
+ let f = 0, s = 0;
+ if(keys.w||keys.arrowup) f+=1; if(keys.s||keys.arrowdown) f-=1; if(keys.d||keys.arrowright) s+=1; if(keys.a||keys.arrowleft) s-=1;
+ f -= touchMove.y; s += touchMove.x;
+ if(f||s){ const sp = 3.2*dt, sy=Math.sin(dYaw), cy=Math.cos(dYaw); rig.position.x += (-sy*f + cy*s)*sp; rig.position.z += (-cy*f - sy*s)*sp; }
+ camera.getWorldPosition(v1); camera.getWorldDirection(v2);
+ deskHit = pick(v1, v2);
+ markHover(deskHit && deskHit.button || null);
+ if(deskHit && deskHit.root && !held && deskHit.dist < 14) showCard(deskHit.root,false,deskHit.point);
+ canvas.style.cursor = deskHit ? 'pointer' : 'grab';
+}
+function clampPlayer(){
+ const p = rig.position; camera.getWorldPosition(v1);
+ const ox = v1.x - p.x, oz = v1.z - p.z;
+ let x = v1.x, z = v1.z;
+ if(z < -18.8) z = -18.8; const r = Math.hypot(x,z); if(r>40){ x*=40/r; z*=40/r; }
+ p.x = x - ox; p.z = z - oz;
+}
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+function frame(){
+ const dt = Math.min(clock.getDelta(), .05);
+ const xr = renderer.xr.isPresenting;
+ if(xr){
+  xrInput(dt);
+  let best = null;
+  for(const c of ctrls){
+   c.userData.hit = null; if(!c.userData.src){ c.userData.dot.visible=false; continue; }
+   tmpM.identity().extractRotation(c.matrixWorld);
+   v1.setFromMatrixPosition(c.matrixWorld); v2.set(0,0,-1).applyMatrix4(tmpM);
+   const h = pick(v1, v2); c.userData.hit = h;
+   c.userData.line.scale.z = h ? h.dist : 5;
+   c.userData.dot.visible = !!h; if(h){ c.userData.dot.position.copy(v1).addScaledVector(v2, h.dist-.02); c.userData.dot.lookAt(v1); }
+   if(h && (!best || h.dist < best.dist)) best = h;
+  }
+  markHover(best && best.button || null);
+  const heldC = ctrls.find(c=>c.userData.held);
+  if(heldC) showCard(heldC.userData.held, true);
+  else if(best && best.root) showCard(best.root, false, best.point);
+ } else deskInput(dt);
+ if(held) showCard(held, true);
+ clampPlayer();
+ // falling things
+ for(const t of things){ if(t.userData.falling){ t.userData.vy += 9.8*dt; t.position.y -= t.userData.vy*dt; if(t.position.y<=0){ t.position.y=0; t.userData.falling=false; } } }
+ // a monk walks the path
+ if(walker){ const w = clock.elapsedTime*.12 % 2, zz = w<1 ? lerp(-5.5,5.5,ease(w)) : lerp(5.5,-5.5,ease(w-1)); walker.position.z = zz; walker.rotation.y = w<1?0:Math.PI; }
+ // card
+ cardTimer -= dt; if(cardTimer<=0){ card.visible = pin.visible = false; cardWord = null; }
+ if(card.visible) placeCard();
+ if(lesson.active){ lesson.t += dt; poseLesson(); }
+ renderer.render(scene, camera);
+}
+
+/* ---------- 2D panel ---------- */
+function renderWordList(){
+ $('count').innerHTML = `<b>Words found: ${state.found.length} of ${WORD_IDS.length}</b>`;
+ $('words').innerHTML = WORD_IDS.map(k=>{ const f = state.found.includes(k); return f ? `<li>✓ <b>${WORDS[k].pali}</b> ${WORDS[k].gloss.split(';')[0].split(' (')[0]}</li>` : `<li class="no">○ not found yet</li>`; }).join('');
+}
+$('bMin').onclick = ()=>{ const m = $('ui').classList.toggle('min'); $('bMin').textContent = m?'Show panel':'Hide panel'; $('bMin').setAttribute('aria-expanded', String(!m)); };
+$('bLesson').onclick = ()=>{ lesson.active?endLesson():startLesson(); };
+addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+/* ---------- VR availability ---------- */
+const vrmsg = $('vrmsg'), bVR = $('bVR');
+let session = null;
+async function checkXR(){
+ const fp = document.featurePolicy || document.permissionsPolicy;
+ if(!navigator.xr){ vrmsg.textContent = 'This browser has no WebXR, so VR is off here. Walking around with mouse and keys still works.'; return; }
+ if(fp && fp.allowsFeature && !fp.allowsFeature('xr-spatial-tracking')){ vrmsg.textContent = "This page's frame doesn't allow VR (the Claude viewer blocks it). The grove still works on screen. VR needs the page opened on its own, outside the viewer."; return; }
+ try{
+  const ok = await navigator.xr.isSessionSupported('immersive-vr');
+  if(ok){ bVR.disabled = false; vrmsg.textContent = 'VR is available. Press Enter VR.'; }
+  else vrmsg.textContent = 'No VR headset found by this browser. On the Quest, open this page in the Quest browser.';
+ }catch(e){ vrmsg.textContent = "This page's frame blocks VR ("+e.name+"). VR needs the page opened on its own, outside the viewer."; }
+}
+bVR.onclick = async ()=>{
+ if(session){ session.end(); return; }
+ try{
+  vrmsg.textContent = 'Starting VR…';
+  const s = await navigator.xr.requestSession('immersive-vr', {optionalFeatures:['local-floor','bounded-floor']});
+  session = s;
+  s.addEventListener('end', ()=>{ session = null; bVR.textContent='Enter VR'; vrmsg.textContent='VR ended. Press Enter VR to go back in.'; camera.position.set(0,1.6,0); rig.rotation.y = 0; });
+  await renderer.xr.setSession(s);
+  bVR.textContent = 'Exit VR'; vrmsg.textContent = 'VR is on. Look in the headset.';
+ }catch(err){ session = null; vrmsg.textContent = "VR didn't start ("+(err.name||'')+': '+err.message+'). The flat view still works.'; }
+};
+
+/* ---------- start ---------- */
+function start(){
+ buildWorld(); buildLesson(); renderWordList();
+ rig.position.set(state.pos[0], 0, state.pos[1]); dYaw = state.yaw||0;
+ if(state.step>=0) startLesson(state.step);
+ $('load').remove();
+ checkXR();
+ renderer.setAnimationLoop(frame);
+}
+window.__jg = {scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+}
+</script>
+</body>
+</html>
