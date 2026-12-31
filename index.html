@@ -41,15 +41,15 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
 <div id="cross"></div>
 <div id="ui">
  <h1>Jeta's Grove</h1>
- <p class="sub">Jetavana at Sāvatthī. Point at anything to see its Pāḷi name. Sit with the monks to hear the raft simile.</p>
- <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMirror" aria-pressed="true">Laptop mirror: on</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
+ <p class="sub">Jetavana at Sāvatthī. Click or pull the trigger on anything to see its Pāḷi name. Sit with the monks to hear the raft simile.</p>
+ <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMirror" aria-pressed="true">Laptop mirror: on</button><button id="bHeight">Height: your own height</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
  <p id="vrmsg">Checking for VR…</p>
  <div id="more">
   <p id="count"><b>Words found: 0 of 34</b></p>
   <details><summary>How to move and look</summary>
-   <p><b>Quest:</b> left stick walks the way you look. Right stick left or right turns you in steps. Point a controller at a thing to see its card. Pull the trigger or squeeze the grip on small things to pick them up, and let go to drop them. During the lesson, A is next and B is back.</p>
+   <p><b>Quest:</b> left stick walks the way you look. Right stick left or right turns you in steps. A small diamond shows what you're pointing at. Pull the trigger on a thing to open its card, and pull it again on the same thing, or on empty space, to close it. Pull the trigger or squeeze the grip on small things to pick them up, and let go to drop them. X changes your height: your own height, sitting in a chair, or sitting on the floor (it lifts your view so the grove looks as it would standing). During the lesson, A is next and B is back, and the lesson moves to your eye level.</p>
    <p><b>Laptop mirror:</b> when you play through Virtual Desktop, this page on the laptop shows what you see in the headset. Turn it off with the Laptop mirror button if the headset feels slow. It only works when the page runs in the laptop's browser, not in the Quest's own browser.</p>
-   <p><b>Computer:</b> W A S D or arrow keys walk. Drag the mouse to look. The cross in the middle is your pointer: click to pick up or drop, or to press a sign. L starts the lesson, N or Space is next, B is back, Esc ends it.</p>
+   <p><b>Computer:</b> W A S D or arrow keys walk. Drag the mouse to look. The cross in the middle is your pointer: click a thing to open its card, click it again or click empty space to close it, click small things to pick up or drop them, or click a sign. L starts the lesson, N or Space is next, B is back, Esc ends it.</p>
    <p><b>Phone:</b> drag on the left half to walk, on the right half to look, tap to pick up.</p>
   </details>
   <details><summary>Reading the pronunciation guide</summary>
@@ -57,8 +57,8 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
   </details>
   <details><summary>Words you've found</summary><ul id="words"></ul></details>
   <details><summary>Sources</summary>
-   <p class="small">Build v2 (Dec 31): fixes the freeze on Enter VR and mirrors your headset view on this page.</p>
-   <p class="small">Every Pāḷi name and meaning was checked in the <a href="https://www.dpdict.net" target="_blank" rel="noopener">Digital Pāḷi Dictionary</a>; each card names the DPD entry it came from. The pronunciation guide follows the standard sound values of Pāḷi letters, with no recordings. The raft lesson is told in my own words from MN 22, the Alagaddūpama Sutta; the two Pāḷi lines in it are quoted as DPD gives them (from MN 22 and MN 38). Every model here is made of simple shapes for this page.</p>
+   <p class="small">Build v3 (Dec 31): cards open only when you click, a height setting for sitting, and people shaped with arms, hands and faces. v2 fixed the freeze on Enter VR and added the laptop mirror.</p>
+   <p class="small">Every Pāḷi name and meaning was checked in the <a href="https://www.dpdict.net" target="_blank" rel="noopener">Digital Pāḷi Dictionary</a>; each card names the DPD entry it came from. The pronunciation guide follows the standard sound values of Pāḷi letters, with no recordings. The raft lesson is told in my own words from MN 22, the Alagaddūpama Sutta; the two Pāḷi lines in it are quoted as DPD gives them (from MN 22 and MN 38). Every model here, the people included, is built from shapes in this page's own code, so there are no outside model files or licenses.</p>
   </details>
  </div>
 </div>
@@ -179,24 +179,51 @@ function tree(kind){
  }
  return g;
 }
-function monk(sitting, s=1){
- const g = new THREE.Group();
- if(sitting){
-  g.add(mesh(new THREE.CylinderGeometry(.42,.46,.22,10), C.robe, 0,.11,0));
-  g.add(mesh(new THREE.ConeGeometry(.32,.75,10), C.ochre, 0,.55,0));
-  g.add(mesh(new THREE.SphereGeometry(.12,10,8), C.skin, 0,1.0,0));
-  g.add(mesh(new THREE.SphereGeometry(.09,8,6), C.skin, 0,.32,.26)); // hands in the lap
- } else {
-  g.add(mesh(new THREE.CylinderGeometry(.17,.27,1.42,10), C.ochre, 0,.71,0));
-  g.add(mesh(new THREE.SphereGeometry(.12,10,8), C.skin, 0,1.58,0));
- }
- g.scale.setScalar(s); return g;
+// People, shaped from simple parts: a robe body, arms, hands, neck and a head with ears, nose and closed eyes.
+const YUP = new THREE.Vector3(0,1,0);
+function limb(g, a, b, r, c){ const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A), L=d.length(); const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(L-2*r,.001), 3, 8), M(c)); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(YUP, d.normalize()); g.add(m); return m; }
+function lathe(g, pts, c, y=0){ const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,h])=>new THREE.Vector2(r,h)), 16), M(c)); m.position.y = y; g.add(m); return m; }
+function head(g, y, o={}){
+ g.add(mesh(new THREE.CylinderGeometry(.045,.05,.09,8), C.skin, 0,y-.12,0));
+ const h = mesh(new THREE.SphereGeometry(.1,14,10), C.skin, 0,y,0); h.scale.set(.92,1.08,1); g.add(h);
+ const earY = o.longEars ? y-.03 : y, earS = o.longEars ? 1.9 : 1;
+ [-1,1].forEach(sx=>{ const e = mesh(new THREE.SphereGeometry(.026,8,6), C.skin, sx*.093, earY, 0); e.scale.set(.45, earS, .75); g.add(e); });
+ [-1,1].forEach(sx=>g.add(mesh(new THREE.BoxGeometry(.034,.006,.006), 0x2a1d14, sx*.035, y+.012, .093)));   // closed eyes
+ const n = mesh(new THREE.ConeGeometry(.013,.035,6), C.skin, 0,y-.015,.1); n.rotation.x = Math.PI/2; g.add(n);
+ g.add(mesh(new THREE.BoxGeometry(.03,.005,.005), 0x8a4b3a, 0,y-.05,.088));                                 // mouth
+ if(o.hair){ const cap = mesh(new THREE.SphereGeometry(.104,14,8,0,Math.PI*2,0,Math.PI*.5), o.hair, 0,y+.005,-.004); cap.scale.set(.93,1.1,1.02); g.add(cap); }
+ if(o.topknot) g.add(mesh(new THREE.SphereGeometry(.048,10,8), o.hair||C.dark, 0,y+.115,0));
 }
+function seated(o={}){
+ const g = new THREE.Group(), robe = o.robe||C.ochre, drape = o.drape||C.robe;
+ lathe(g, [[0,0],[.34,0],[.4,.04],[.38,.11],[.2,.14],[0,.14]], drape);            // robe over the crossed legs
+ [[-1,.42],[1,-.42]].forEach(([sx,ry])=>{ const k = limb(g, [sx*.3,.09,.02], [-sx*.12,.09,.2], .075, drape); });  // shins crossing in front
+ lathe(g, [[0,.12],[.21,.13],[.22,.24],[.18,.38],[.19,.52],[.2,.6],[.13,.67],[0,.68]], robe);   // body
+ const band = mesh(new THREE.BoxGeometry(.11,.62,.03), drape, .02,.4,.17); band.rotation.z = .62; g.add(band);   // robe drawn over the left shoulder
+ const band2 = mesh(new THREE.BoxGeometry(.11,.62,.03), drape, .02,.4,-.17); band2.rotation.z = -.62; g.add(band2);
+ const rArm = o.bareRight ? C.skin : robe;
+ limb(g, [-.2,.6,0], [-.25,.4,.04], .052, robe); limb(g, [-.25,.4,.04], [-.07,.26,.17], .045, robe);   // left arm, covered
+ limb(g, [.2,.6,0], [.25,.4,.04], .05, rArm); limb(g, [.25,.4,.04], [.07,.26,.17], .043, rArm);        // right arm
+ [-1,1].forEach(sx=>{ const hd = mesh(new THREE.SphereGeometry(.045,10,8), C.skin, sx*.03,.25+(sx>0?.015:0),.2); hd.scale.set(1.3,.5,1); g.add(hd); });  // hands resting in the lap
+ head(g, .84, o);
+ g.scale.setScalar(o.s||1); return g;
+}
+function standing(o={}){
+ const g = new THREE.Group(), robe = o.robe||C.ochre;
+ lathe(g, [[0,.02],[.19,.02],[.2,.1],[.17,.5],[.15,.9],[.16,1.1],[.2,1.3],[.21,1.37],[.12,1.44],[0,1.45]], robe);
+ [-1,1].forEach(sx=>g.add(mesh(new THREE.BoxGeometry(.08,.05,.18), C.skin, sx*.08,.025,.08)));      // feet
+ const arm = o.armC || robe;
+ if(o.anjali){ [-1,1].forEach(sx=>{ limb(g,[sx*.2,1.36,0],[sx*.22,1.12,.06],.045,arm); limb(g,[sx*.22,1.12,.06],[sx*.02,1.22,.18],.04,arm); }); g.add(mesh(new THREE.BoxGeometry(.06,.16,.04), C.skin, 0,1.26,.2)); }
+ else { [-1,1].forEach(sx=>{ limb(g,[sx*.2,1.36,0],[sx*.24,1.1,.03],.045,arm); limb(g,[sx*.24,1.1,.03],[sx*.05,1.0,.17],.04,arm); }); const hd = mesh(new THREE.SphereGeometry(.05,10,8), C.skin, 0,1.0,.19); hd.scale.set(1.5,.8,1); g.add(hd); }
+ if(!o.anjali){ const band = mesh(new THREE.BoxGeometry(.1,.7,.03), C.robe, .02,1.05,.165); band.rotation.z = .55; g.add(band); }
+ head(g, 1.6, o);
+ return g;
+}
+function monk(sitting, s=1){ return sitting ? seated({s, bareRight:true}) : standing({}); }
 function buddha(){
- const g = monk(true, 1.35);
- const halo = new THREE.Mesh(new THREE.TorusGeometry(.24,.018,6,32), new THREE.MeshBasicMaterial({color:0xfff1c2}));
- halo.position.set(0,1.02,-.08); g.add(halo);
- g.add(mesh(new THREE.SphereGeometry(.055,8,6), C.dark, 0,1.12,0)); // topknot
+ const g = seated({s:1.25, bareRight:true, longEars:true, hair:0x2b241e, topknot:true, robe:0xc8822e, drape:0xb26a26});
+ const halo = new THREE.Mesh(new THREE.TorusGeometry(.2,.012,6,40), new THREE.MeshBasicMaterial({color:0xfff1c2}));
+ halo.position.set(0,.86,-.12); g.add(halo);
  return g;
 }
 function hut(w,h,roofC){
@@ -334,13 +361,7 @@ function lotuses(){
 }
 function mat(){ return grp(mesh(new THREE.BoxGeometry(.95,.03,.95), 0x8a6d4a, 0,.015,0)); }
 function toothStick(){ const m = mesh(new THREE.CylinderGeometry(.012,.014,.22,5), 0xc9a978, 0,.012,0); m.rotation.z = Math.PI/2; return grp(m); }
-function upasaka(){
- const g = new THREE.Group();
- g.add(mesh(new THREE.CylinderGeometry(.18,.26,1.45,10), C.white, 0,.72,0));
- g.add(mesh(new THREE.SphereGeometry(.13,10,8), C.skin, 0,1.6,0));
- g.add(mesh(new THREE.BoxGeometry(.08,.18,.08), C.skin, 0,1.22,.2)); // hands joined
- return g;
-}
+function upasaka(){ return standing({robe:C.white, armC:C.skin, anjali:true, hair:0x2b241e}); }
 
 /* ---------- canvas text ---------- */
 function textCanvas(w,h,draw){ const cv = document.createElement('canvas'); cv.width=w; cv.height=h; const g = cv.getContext('2d'); draw(g,w,h); return cv; }
@@ -376,9 +397,14 @@ function showCard(root, held, point){
  const id = root.userData.word;
  if(!state.found.includes(id)){ state.found.push(id); save(); renderWordList(); }
  if(cardWord!==root || cardHeld!==held){ drawCard(id, held); cardWord = root; cardHeld = held; }
- card.visible = pin.visible = true; cardTimer = 8;
+ card.visible = pin.visible = true;
 }
-let cardTimer = 0;
+function hideCard(){ card.visible = pin.visible = false; cardWord = null; }
+function toggleCard(h){ if(card.visible && cardWord===h.root && !cardHeld) hideCard(); else showCard(h.root, false, h.point); }
+// a small marker over what you point at, so you know what a click would show
+const hov = new THREE.Mesh(new THREE.RingGeometry(.06,.1,4), new THREE.MeshBasicMaterial({color:0xffffff, depthTest:false, side:THREE.DoubleSide}));
+hov.renderOrder = 11; hov.visible = false; scene.add(hov);
+function hoverMark(h){ if(!h || !h.root || (card.visible && cardWord===h.root)){ hov.visible=false; return; } box3.setFromObject(h.root); const top = Math.min(box3.max.y, 2.6); hov.position.set(h.point.x, top+.18, h.point.z); camera.getWorldPosition(v1); hov.lookAt(v1); hov.visible = true; }
 const box3 = new THREE.Box3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 function placeCard(){
  if(!cardWord) return;
@@ -548,6 +574,9 @@ function poseLesson(){
  camera.getWorldPosition(v1); L.root.lookAt(v1.x, L.root.position.y, v1.z); L.cap.lookAt(v1); L.btns.forEach(b=>b.lookAt(v1));
  L.labels.concat([L.q]).forEach(p=>p.lookAt(v1));
 }
+// the lesson sits at your eye height, whether you stand, sit in a chair or sit on the floor
+let lessonEye = null;
+function placeLesson(dt){ camera.getWorldPosition(v1); const eye = Math.max(.5, v1.y); lessonEye = lessonEye==null ? eye : lerp(lessonEye, eye, Math.min(1, dt*2)); L.root.position.y = lessonEye + .3; L.cap.position.y = lessonEye - .05; const by = Math.max(.35, lessonEye - .62); L.btns.forEach(b=>b.position.y = by); }
 function setStep(i){
  lesson.step = THREE.MathUtils.clamp(i,0,STEPS.length-1); lesson.t = 0; drawCaption();
  L.btns[0].material.opacity = lesson.step===0?.45:1;
@@ -607,8 +636,8 @@ const ctrls = [0,1].map(i=>{
  g.add(mesh(new THREE.BoxGeometry(.05,.04,.14), 0x2a2a2a, 0,0,.02));
  c.addEventListener('connected', e=>{ c.userData.src = e.data; c.userData.hand = e.data.handedness; });
  c.addEventListener('disconnected', ()=>{ c.userData.src = null; });
- const down = ()=>{ const h = c.userData.hit; if(!h) return; if(h.button){ press(h.button); return; } if(h.root.userData.grab && !c.userData.held){ grab(h.root, c); c.userData.held = h.root; } else showCard(h.root,false); };
- const up = ()=>{ if(c.userData.held){ drop(c.userData.held); c.userData.held = null; } };
+ const down = ()=>{ const h = c.userData.hit; if(!h){ hideCard(); return; } if(h.button){ press(h.button); return; } if(h.root.userData.grab && !c.userData.held){ grab(h.root, c); c.userData.held = h.root; } else toggleCard(h); };
+ const up = ()=>{ if(c.userData.held){ const r = c.userData.held; drop(r); c.userData.held = null; cardHeld = false; drawCard(r.userData.word, false); } };
  c.addEventListener('selectstart', down); c.addEventListener('selectend', up);
  c.addEventListener('squeezestart', down); c.addEventListener('squeezeend', up);
  return c;
@@ -616,12 +645,20 @@ const ctrls = [0,1].map(i=>{
 const Y = new THREE.Vector3(0,1,0);
 function turnBy(a){ const c = camera.getWorldPosition(new THREE.Vector3()); rig.position.sub(c).applyAxisAngle(Y,a).add(c); rig.rotation.y += a; }
 let snapReady = true; const prevBtn = {};
+/* height: lifts your view in the headset so you can sit on the floor or in a chair and still see the grove at standing height */
+const HEIGHTS = [['real','your own height',0],['chair','sitting in a chair',.45],['floor','sitting on the floor',.8]];
+let heightI = 0; try{ const k = localStorage.getItem('jg-height'); const i = HEIGHTS.findIndex(h=>h[0]===k); if(i>=0) heightI = i; }catch(e){}
+function heightLabel(){ return 'Height: '+HEIGHTS[heightI][1]; }
+function cycleHeight(){ heightI = (heightI+1)%HEIGHTS.length; try{ localStorage.setItem('jg-height', HEIGHTS[heightI][0]); }catch(e){} $('bHeight').textContent = heightLabel(); toast(heightLabel()); }
+const toastCv = document.createElement('canvas'); toastCv.width=768; toastCv.height=128; const toastM = planeFrom(toastCv, .5); toastM.material.depthTest=false; toastM.renderOrder=12; toastM.visible=false; toastM.position.set(0,-.12,-.8); camera.add(toastM); let toastT = 0;
+function toast(t){ const g = toastCv.getContext('2d'); boxFrame(g,768,128,false); g.fillStyle='#1d1a14'; g.font=`800 56px ${FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,384,68,720); toastM.userData.tex.needsUpdate=true; toastM.visible = true; toastT = 2.5; }
 function xrInput(dt){
  for(const c of ctrls){
   const src = c.userData.src; if(!src || !src.gamepad) continue;
   const ax = src.gamepad.axes, bt = src.gamepad.buttons;
   const x = ax[2]||0, y = ax[3]||0;
   if(c.userData.hand==='left'){
+   const xb = bt[4]?.pressed; if(xb && !prevBtn.x) cycleHeight(); prevBtn.x = xb;
    if(Math.hypot(x,y)>.15){ camera.getWorldDirection(v2); v2.y=0; v2.normalize(); const side = new THREE.Vector3(-v2.z,0,v2.x); rig.position.addScaledVector(v2, -y*2.2*dt).addScaledVector(side, x*2.2*dt); }
   } else {
    if(snapReady && Math.abs(x)>.7){ turnBy(x>0?-Math.PI/6:Math.PI/6); snapReady=false; }
@@ -660,11 +697,11 @@ canvas.addEventListener('pointerup', e=>{
  if(moved < 8) desktopClick();
 });
 function desktopClick(){
- if(held){ drop(held); held = null; return; }
- const h = deskHit; if(!h) return;
+ if(held){ const r = held; drop(r); held = null; cardHeld = false; drawCard(r.userData.word, false); return; }
+ const h = deskHit; if(!h){ hideCard(); return; }
  if(h.button) press(h.button);
  else if(h.root.userData.grab){ grab(h.root, camera, true); held = h.root; }
- else showCard(h.root,false);
+ else toggleCard(h);
 }
 let deskHit = null;
 function deskInput(dt){
@@ -676,7 +713,7 @@ function deskInput(dt){
  camera.getWorldPosition(v1); camera.getWorldDirection(v2);
  deskHit = pick(v1, v2);
  markHover(deskHit && deskHit.button || null);
- if(deskHit && deskHit.root && !held && deskHit.dist < 14) showCard(deskHit.root,false,deskHit.point);
+ hoverMark(!held && deskHit && deskHit.dist < 20 ? deskHit : null);
  canvas.style.cursor = deskHit ? 'pointer' : 'grab';
 }
 function clampPlayer(){
@@ -693,6 +730,7 @@ function frame(){
  const dt = Math.min(clock.getDelta(), .05);
  const xr = renderer.xr.isPresenting;
  if(xr){
+  rig.position.y = HEIGHTS[heightI][2];
   xrInput(dt);
   let best = null;
   for(const c of ctrls){
@@ -707,7 +745,7 @@ function frame(){
   markHover(best && best.button || null);
   const heldC = ctrls.find(c=>c.userData.held);
   if(heldC) showCard(heldC.userData.held, true);
-  else if(best && best.root) showCard(best.root, false, best.point);
+  hoverMark(heldC ? null : best);
  } else deskInput(dt);
  if(held) showCard(held, true);
  clampPlayer();
@@ -716,9 +754,10 @@ function frame(){
  // a monk walks the path
  if(walker){ const w = clock.elapsedTime*.12 % 2, zz = w<1 ? lerp(-5.5,5.5,ease(w)) : lerp(5.5,-5.5,ease(w-1)); walker.position.z = zz; walker.rotation.y = w<1?0:Math.PI; }
  // card
- cardTimer -= dt; if(cardTimer<=0){ card.visible = pin.visible = false; cardWord = null; }
+ if(card.visible && cardWord){ box3.setFromObject(cardWord); box3.getCenter(v2); camera.getWorldPosition(v1); if(v1.distanceTo(v2) > 25) hideCard(); }
  if(card.visible) placeCard();
- if(lesson.active){ lesson.t += dt; poseLesson(); }
+ if(toastT>0){ toastT -= dt; if(toastT<=0) toastM.visible = false; }
+ if(lesson.active){ lesson.t += dt; placeLesson(dt); poseLesson(); }
  renderer.render(scene, camera);
  if(xr) mirror();
 }
@@ -741,6 +780,7 @@ function renderWordList(){
 }
 $('bMin').onclick = ()=>{ const m = $('ui').classList.toggle('min'); $('bMin').textContent = m?'Show panel':'Hide panel'; $('bMin').setAttribute('aria-expanded', String(!m)); };
 $('bLesson').onclick = ()=>{ lesson.active?endLesson():startLesson(); };
+$('bHeight').textContent = heightLabel(); $('bHeight').onclick = cycleHeight;
 $('bMirror').onclick = ()=>{ mirrorOn = !mirrorOn; $('bMirror').textContent = 'Laptop mirror: '+(mirrorOn?'on':'off'); $('bMirror').setAttribute('aria-pressed', String(mirrorOn)); };
 addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
@@ -783,7 +823,7 @@ function start(){
  checkXR();
  renderer.setAnimationLoop(frame);
 }
-window.__jg = {renderer, scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
+window.__jg = {renderer, card, desktopClick: ()=>desktopClick(), getDeskHit: ()=>deskHit, cycleHeight, L, scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
 }
 </script>
