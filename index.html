@@ -28,6 +28,7 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
 #words{list-style:none;margin:0;padding:0;columns:2;column-gap:14px;font-size:14px}
 #words li{break-inside:avoid;padding:2px 0}
 #words .no{opacity:.6}
+#snaps figure{margin:6px 0}#snaps img{width:100%;border:2px solid var(--line);border-radius:6px;display:block}#snaps figcaption{font-size:13px}
 .small{font-size:13px}
 #cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none}
 #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 2px #000}
@@ -42,12 +43,12 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
 <div id="ui">
  <h1>Jeta's Grove</h1>
  <p class="sub">Jetavana at Sāvatthī. Click or pull the trigger on anything to see its Pāḷi name. Sit with the monks to hear the raft simile.</p>
- <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMirror" aria-pressed="true">Laptop mirror: on</button><button id="bHeight">Height: your own height</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
+ <div class="bar"><button class="main" id="bVR" disabled>Enter VR</button><button id="bLesson">Start raft lesson</button><button id="bMirror" aria-pressed="true">Laptop mirror: on</button><button id="bHeight">Height: your own height</button><button id="bSnap">Take snapshot</button><button id="bMin" aria-expanded="true">Hide panel</button></div>
  <p id="vrmsg">Checking for VR…</p>
  <div id="more">
   <p id="count"><b>Words found: 0 of 34</b></p>
   <details><summary>How to move and look</summary>
-   <p><b>Quest:</b> left stick walks the way you look. Right stick left or right turns you in steps. A small diamond shows what you're pointing at. Pull the trigger on a thing to open its card, and pull it again on the same thing, or on empty space, to close it. Pull the trigger or squeeze the grip on small things to pick them up, and let go to drop them. X changes your height: your own height, sitting in a chair, or sitting on the floor (it lifts your view so the grove looks as it would standing). During the lesson, A is next and B is back, and the lesson moves to your eye level.</p>
+   <p><b>Quest:</b> left stick walks the way you look. Right stick left or right turns you in steps. A small diamond shows what you're pointing at. Pull the trigger on a thing to open its card, and pull it again on the same thing, or on empty space, to close it. Pull the trigger or squeeze the grip on small things to pick them up, and let go to drop them. Y keeps a snapshot of your view on the laptop. X changes your height: your own height, sitting in a chair, or sitting on the floor (it lifts your view so the grove looks as it would standing). During the lesson, A is next and B is back, and the lesson appears right in front of you at your eye line, wherever you sit or stand.</p>
    <p><b>Laptop mirror:</b> when you play through Virtual Desktop, this page on the laptop shows what you see in the headset. Turn it off with the Laptop mirror button if the headset feels slow. It only works when the page runs in the laptop's browser, not in the Quest's own browser.</p>
    <p><b>Computer:</b> W A S D or arrow keys walk. Drag the mouse to look. The cross in the middle is your pointer: click a thing to open its card, click it again or click empty space to close it, click small things to pick up or drop them, or click a sign. L starts the lesson, N or Space is next, B is back, Esc ends it.</p>
    <p><b>Phone:</b> drag on the left half to walk, on the right half to look, tap to pick up.</p>
@@ -55,10 +56,11 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:40px;disp
   <details><summary>Reading the pronunciation guide</summary>
    <p>Syllables are split with a dot. <b>uh</b> is the short a, as in "about". <b>aa</b> is the long ā, as in "father". <b>ee</b> is the long ī. <b>u</b> is short, as in "put". <b>e</b> and <b>o</b> are always long, as in "they" and "go". <b>c</b> sounds like "ch". An <b>h</b> after a consonant (kh, th, dh, bh) means a puff of air, so th is never the "th" in "think". A dot under t, d or n (ṭ, ḍ, ṇ) means the tongue curls back. ṅ is "ng" as in "sing". Hold double consonants a moment, as in "bookcase". Stress is left out, since teachers differ on it.</p>
   </details>
+  <details open><summary>Snapshots</summary><p class="small">Press Y in VR (or Take snapshot, or P) and a picture of your view lands here, with what you were pointing at. It stays on this laptop; nothing is uploaded.</p><div id="snaps"></div></details>
   <details><summary>Words you've found</summary><ul id="words"></ul></details>
   <details><summary>Sources</summary>
-   <p class="small">Build v3 (Dec 31): cards open only when you click, a height setting for sitting, and people shaped with arms, hands and faces. v2 fixed the freeze on Enter VR and added the laptop mirror.</p>
-   <p class="small">Every Pāḷi name and meaning was checked in the <a href="https://www.dpdict.net" target="_blank" rel="noopener">Digital Pāḷi Dictionary</a>; each card names the DPD entry it came from. The pronunciation guide follows the standard sound values of Pāḷi letters, with no recordings. The raft lesson is told in my own words from MN 22, the Alagaddūpama Sutta; the two Pāḷi lines in it are quoted as DPD gives them (from MN 22 and MN 38). Every model here, the people included, is built from shapes in this page's own code, so there are no outside model files or licenses.</p>
+   <p class="small">Build v4 (Dec 31): the grove is laid out from the old maps (gate on the east facing the road to the city, Bodhi tree just outside it, the Buddha's dwelling in the middle, ponds either side of the way in, a square bathing tank); the raft lesson appears right in front of you at your eye line; the lesson sign and other words come back after VR starts; and Y takes a snapshot. v3 added click-to-open cards, the height setting and shaped people; v2 fixed the freeze on Enter VR and added the laptop mirror.</p>
+   <p class="small">Every Pāḷi name and meaning was checked in the <a href="https://www.dpdict.net" target="_blank" rel="noopener">Digital Pāḷi Dictionary</a>; each card names the DPD entry it came from. The pronunciation guide follows the standard sound values of Pāḷi letters, with no recordings. The layout follows the map plan made from Cunningham's 1871 survey, Faxian and Xuanzang (all public domain); the gate is put on the east as Xuanzang has it, though Faxian has it facing south, and the river is brought closer than it was so the raft lesson has a shore. The raft lesson is told in my own words from MN 22, the Alagaddūpama Sutta; the two Pāḷi lines in it are quoted as DPD gives them (from MN 22 and MN 38). Every model here, the people included, is built from shapes in this page's own code, so there are no outside model files or licenses.</p>
   </details>
  </div>
 </div>
@@ -112,7 +114,7 @@ const WORD_IDS = Object.keys(WORDS);
 
 /* ---------- state kept across a reload ---------- */
 const hot = window.claude?.hot;
-let state = {found:[], pos:[0,10], yaw:0, step:-1};
+let state = {found:[], pos:[17,1], yaw:Math.PI/2, step:-1};
 function save(){ try{localStorage.setItem('jg-found',JSON.stringify(state.found))}catch(e){} }
 
 function boot(saved){
@@ -421,74 +423,98 @@ function placeCard(){
 }
 
 /* ---------- world ---------- */
+// v4 layout, following the map-based plan: north is away from the river side (-z), the city lies north.
+// The gate faces east onto the high road (Xuanzang; Faxian has it facing south). The Bodhi tree stands just outside the gate,
+// the Buddha's dwelling is in the middle, ponds lie on both sides of the way in, and a square bathing tank is to the south-west.
+const BUD = {x:4.2, z:1};          // where the Buddha sits, facing east toward the gate
+const LISTEN = {x:8, z:1};         // your seat among the monks
 function buildWorld(){
  const ground = mesh(new THREE.CircleGeometry(90,48), C.ground); ground.rotation.x = -Math.PI/2; scene.add(ground);
- const path = mesh(new THREE.BoxGeometry(2.2,.03,26), C.sand, 0,.015,2); scene.add(path);
- const plaza = mesh(new THREE.CylinderGeometry(5.5,5.5,.03,24), C.sand, 0,.02,-3.5); scene.add(plaza);
- // river, shore and far bank
- add(mesh(new THREE.BoxGeometry(160,.06,7), C.water, 0,.03,-23.5), 'nadi');
- add(mesh(new THREE.BoxGeometry(160,.08,1.6), 0xcdb98c, 0,.04,-19.6), 'tira');
- // gate and sign
- add(gate(), 'dvara', {at:[0,0,15]});
- const sign = smallLabel('Jetavana', 2.2); sign.position.set(0,4.35,15.05); sign.rotation.y = Math.PI; const sg = grp(sign); add(sg,'jetavana');
- const sign2 = smallLabel('Jetavana', 2.2); sign2.position.set(0,4.35,14.95); sg.add(sign2); sign2.traverse(o=>o.userData.root=sg);
- add(cart(), 'sakata', {at:[5.2,0,19.5], ry:.3});
- add(ox(), 'gona', {at:[5.9,0,23.2], ry:.3});
- add(upasaka(), 'upasaka', {at:[1.8,0,12.5], ry:Math.PI*.9});
- // the Buddha's dwelling and the teaching place
- add(gandhakuti(), 'gandhakuti', {at:[0,0,-11]});
- add(lamp(), 'dipa', {grab:true, at:[-.9,.2,-7.95]});
- add(lamp(), 'dipa', {grab:true, at:[.9,.2,-7.95]});
- add(tree('assattha'), 'assattha', {at:[-7,0,-6.5]});
- add(grp(mesh(new THREE.BoxGeometry(1.3,.42,1.3), C.stone, 0,.21,0), mesh(new THREE.BoxGeometry(1.1,.06,1.1), 0x9a3c2a, 0,.45,0)), 'asana', {at:[0,0,-5.2]});
- add(buddha(), 'bhagavant', {at:[0,.48,-5.2]});
- [-56,-28,28,56].forEach((a,i)=>{
-  const r = a*Math.PI/180, x = Math.sin(r)*3.3, z = -5.2+Math.cos(r)*3.3, face = Math.atan2(-x, -5.2-z);
+ // high road along the east edge, and the way in from the gate
+ scene.add(mesh(new THREE.BoxGeometry(4,.03,70), 0xc9b48a, 27,.015,0));
+ scene.add(mesh(new THREE.BoxGeometry(17,.03,2.4), C.sand, 11.5,.016,1));
+ scene.add(mesh(new THREE.CylinderGeometry(4.8,4.8,.03,24), C.sand, BUD.x+2.6,.02,BUD.z));
+ // a low boundary bank around the grove (its shape is a guess)
+ const bankM = M(0x8f8a5c);
+ [[-1,-19.5,44,.6],[-1,21,44,.6]].forEach(([x,z,w,d])=>scene.add(mesh(new THREE.BoxGeometry(w,.5,d), bankM, x,.25,z)));
+ [[-23,0.75,.6,40.5],[21,-11.5,.6,16],[21,12.5,.6,17]].forEach(([x,z,w,d])=>scene.add(mesh(new THREE.BoxGeometry(w,.5,d), bankM, x,.25,z)));
+ // river beyond the north bank: the Aciravatī ran past the city to the north; here it is brought closer for the raft
+ add(mesh(new THREE.BoxGeometry(160,.06,7), C.water, 0,.03,-26), 'nadi');
+ add(mesh(new THREE.BoxGeometry(160,.08,1.6), 0xcdb98c, 0,.04,-22.1), 'tira');
+ // gate on the east, facing the road, with its name board both ways
+ add(gate(), 'dvara', {at:[21,0,1], ry:Math.PI/2});
+ const sg = new THREE.Group(); [1,-1].forEach(sx=>{ const sgn = smallLabel('Jetavana', 2.2); sgn.position.set(21+sx*.06,4.35,1); sgn.rotation.y = sx*Math.PI/2; sg.add(sgn); }); add(sg,'jetavana');
+ // the Bodhi tree just outside the gate, so you pass it on the way in
+ add(tree('assattha'), 'assattha', {at:[25.5,0,-5]});
+ // cart and ox on the road to the city (north)
+ add(cart(), 'sakata', {at:[27,0,9], ry:Math.PI});
+ add(ox(), 'gona', {at:[27,0,5.4], ry:Math.PI});
+ add(upasaka(), 'upasaka', {at:[17.5,0,-1.4], ry:-Math.PI/2});
+ // ponds on both sides of the way in
+ [[14,-5.5,'pokkharani',true],[14,7.5,'pokkharani',false]].forEach(([x,z,w,lot])=>{
+  add(grp(mesh(new THREE.CylinderGeometry(2.8,2.8,.08,28), C.water, 0,.04,0), rot(mesh(new THREE.TorusGeometry(2.85,.16,5,28), C.stone, 0,.08,0), Math.PI/2)), w, {at:[x,0,z]});
+  if(lot) add(lotuses(), 'paduma', {at:[x,.09,z], s:.85});
+ });
+ add(peacock(), 'mora', {at:[16.5,0,-1.9], ry:-2.2});
+ add(rock(), 'sila', {at:[16.5,0,4.2]});
+ // the Buddha's dwelling in the middle, its door toward the gate
+ add(gandhakuti(), 'gandhakuti', {at:[-2,0,BUD.z], ry:Math.PI/2});
+ add(lamp(), 'dipa', {grab:true, at:[1.05,.2,BUD.z-.9]});
+ add(lamp(), 'dipa', {grab:true, at:[1.05,.2,BUD.z+.9]});
+ // the teaching place in front of it
+ add(grp(mesh(new THREE.BoxGeometry(1.3,.42,1.3), C.stone, 0,.21,0), mesh(new THREE.BoxGeometry(1.1,.06,1.1), 0x9a3c2a, 0,.45,0)), 'asana', {at:[BUD.x,0,BUD.z]});
+ add(buddha(), 'bhagavant', {at:[BUD.x,.48,BUD.z], ry:Math.PI/2});
+ [-56,-28,28,56].forEach(a=>{
+  const r = a*Math.PI/180, x = BUD.x + Math.cos(r)*3.4, z = BUD.z + Math.sin(r)*3.4, face = Math.atan2(BUD.x-x, BUD.z-z);
   add(mat(), 'nisidana', {at:[x,0,z], ry:face});
   add(monk(true), 'bhikkhu', {at:[x,.03,z], ry:face});
   add(bowl(), 'patta', {grab:true, at:[x+Math.cos(face)*.65, 0, z-Math.sin(face)*.65]});
  });
- add(mat(), 'nisidana', {at:[0,0,-1.6]});   // your mat
- // walking path with a monk
- add(mesh(new THREE.BoxGeometry(1.3,.05,13), 0xcfb98a, -10,.025,0), 'cankama');
- walker = add(monk(false), 'bhikkhu', {at:[-10,0,0]});
- // huts and daily things
- add(hut(2.4,2.1,C.thatch), 'kuti', {at:[-13,0,-12], ry:.4});
- add(hut(2.4,2.1,C.thatch), 'kuti', {at:[13,0,-10], ry:-.5});
- add(hut(2.2,2,C.thatch), 'kuti', {at:[-15,0,6], ry:1.3});
- add(robeLine(), 'civara', {at:[-10.5,0,-14.5], ry:.4});
- add(foldedRobe(), 'civara', {grab:true, at:[-12.2,0,-10.2], ry:.4});
- add(pot(), 'kumbha', {grab:true, at:[11.4,0,-8.3]});
- add(strainer(), 'parissavana', {grab:true, at:[12.1,0,-8.1]});
- add(broom(), 'sammajjani', {grab:true, at:[14.4,0,-9.4], ry:.2});
- scene.add(mesh(new THREE.BoxGeometry(.4,.35,.3), C.wood, 11.8,.175,-7.6));
- add(toothStick(), 'dantakattha', {grab:true, at:[11.8,.35,-7.6]});
- // pond
- add(grp(mesh(new THREE.CylinderGeometry(3.2,3.2,.08,28), C.water, 0,.04,0), rot(mesh(new THREE.TorusGeometry(3.25,.18,5,28), C.stone, 0,.08,0), Math.PI/2)), 'pokkharani', {at:[9,0,4]});
- add(lotuses(), 'paduma', {at:[9,.09,4]});
- add(rock(), 'sila', {at:[5,0,6.6]});
- add(peacock(), 'mora', {at:[6.5,0,1.5], ry:-.6});
- // trees
- [[-5,8],[5.5,10],[-6,-1],[16,2],[-17,-4],[8,-15],[-8,-17],[18,-14],[-19,10],[12,13]].forEach(([x,z])=>add(tree('sala'),'sala',{at:[x,0,z], ry:x}));
- [[14.5,7.5],[-12,13]].forEach(([x,z])=>add(tree('amba'),'amba',{at:[x,0,z]}));
- add(monkey(), 'makkata', {at:[-5.2,4.6,8.9], ry:2.4});
- [[-20,-30],[-8,-31],[6,-29],[19,-31],[30,-30]].forEach(([x,z])=>{const t=tree('sala'); t.position.set(x,0,z); t.rotation.y=x; scene.add(t);});
- // raft and what it is made of, by the shore
- add(raft(), 'kulla', {at:[4,0,-19.2], ry:Math.PI/2+.1});
- add(log(), 'kattha', {grab:true, at:[-3,0,-17.8], ry:.3});
- add(log(1.1,.08), 'kattha', {grab:true, at:[-3.2,0,-17.5], ry:-.2});
- add(branch(), 'sakha', {grab:true, at:[-1.8,0,-17.6], ry:.8});
- add(leaves(), 'palasa', {grab:true, at:[-4.2,0,-17.2]});
- add(grassBundle(), 'tina', {grab:true, at:[-2.4,0,-16.8], ry:1.2});
- // grass tufts
+ add(mat(), 'nisidana', {at:[LISTEN.x-.2,0,LISTEN.z], ry:-Math.PI/2});   // your mat
+ // the Kosamba hut to the north-west of the main dwelling
+ add(hut(2.6,2.2,C.thatch), 'kuti', {at:[-8,0,-6], ry:.2});
+ // walking path north of the way in, with a monk walking it east and west
+ add(mesh(new THREE.BoxGeometry(12,.05,1.3), 0xcfb98a, 6,.025,-12), 'cankama');
+ walker = add(monk(false), 'bhikkhu', {at:[6,0,-12], ry:Math.PI/2});
+ // monks' dwellings round the grove
+ [[-15,-12,.4],[-18,-2,1.3],[-6,-15,.1],[6,16,-.3],[-3,16,.2],[12,-16,-.5]].forEach(([x,z,r])=>add(hut(2.3,2,C.thatch), 'kuti', {at:[x,0,z], ry:r}));
+ // daily things by the north-west dwellings
+ add(robeLine(), 'civara', {at:[-13,0,-15.5], ry:.4});
+ add(foldedRobe(), 'civara', {grab:true, at:[-14,0,-10.3], ry:.4});
+ add(pot(), 'kumbha', {grab:true, at:[-16.6,0,-.3]});
+ add(strainer(), 'parissavana', {grab:true, at:[-16,0,.2]});
+ add(broom(), 'sammajjani', {grab:true, at:[-16.7,0,-3.3], ry:.2});
+ scene.add(mesh(new THREE.BoxGeometry(.4,.35,.3), C.wood, -15.6,.175,-1.2));
+ add(toothStick(), 'dantakattha', {grab:true, at:[-15.6,.35,-1.2]});
+ // the square bathing tank to the south-west (the dig found one about 25 m a side; drawn smaller here)
+ const tank = new THREE.Group();
+ tank.add(mesh(new THREE.BoxGeometry(6,.06,6), C.water, 0,.03,0));
+ [[0,-3.15,6.6,.3],[0,3.15,6.6,.3],[-3.15,0,.3,6],[3.15,0,.3,6]].forEach(([x,z,w,d])=>tank.add(mesh(new THREE.BoxGeometry(w,.25,d), C.stone, x,.12,z)));
+ [0,1,2].forEach(i=>tank.add(mesh(new THREE.BoxGeometry(1.6,.12,.35), C.stone, 0,.06-i*.03,-2.6+i*.35)));
+ add(tank, 'pokkharani', {at:[-11,0,9]});
+ // trees: sal through the grove, a mango grove in the south-west corner
+ [[-5,-9],[2,-7],[9,-8],[-12,-3],[-19,-14],[-2,10],[9,11],[17,15],[17,-14],[-9,3],[3,6.5],[-20,6]].forEach(([x,z])=>add(tree('sala'),'sala',{at:[x,0,z], ry:x}));
+ [[-18,15],[-15,17.5],[-20,18.5],[-16,12.5]].forEach(([x,z])=>add(tree('amba'),'amba',{at:[x,0,z]}));
+ add(monkey(), 'makkata', {at:[-5.2,4.6,-8.1], ry:2.4});
+ [[-20,-32],[-8,-33],[6,-31],[19,-33],[30,-32],[33,-12],[33,16]].forEach(([x,z])=>{const t=tree('sala'); t.position.set(x,0,z); t.rotation.y=x; scene.add(t);});
+ // raft and what it is made of, by the river shore past the north bank
+ add(raft(), 'kulla', {at:[4,0,-21.6], ry:Math.PI/2+.1});
+ add(log(), 'kattha', {grab:true, at:[-3,0,-20.6], ry:.3});
+ add(log(1.1,.08), 'kattha', {grab:true, at:[-3.2,0,-20.3], ry:-.2});
+ add(branch(), 'sakha', {grab:true, at:[-1.8,0,-20.5], ry:.8});
+ add(leaves(), 'palasa', {grab:true, at:[-4.2,0,-20.2]});
+ add(grassBundle(), 'tina', {grab:true, at:[-2.4,0,-20.9], ry:1.2});
+ // a gap in the north bank to walk down to the river
+ // grass tufts, kept off the paths, ponds and buildings
  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(.08,.35,4), M(0x6f8f3a), 500), mx = new THREE.Matrix4();
  let n=0, seed=7; const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
- while(n<500){ const x=(rnd()-.5)*70, z=(rnd()-.5)*36-2; if(Math.abs(x)<2 && z>-8) continue; if(Math.hypot(x,z+3.5)<6) continue; if(Math.hypot(x-9,z-4)<3.6) continue; mx.makeTranslation(x,.17,z); tuft.setMatrixAt(n++, mx); }
+ const clear = (x,z)=> (Math.abs(z-1)<1.6 && x>2 && x<21) || Math.hypot(x-BUD.x-2.6,z-BUD.z)<5.2 || Math.hypot(x-14,z+5.5)<3.2 || Math.hypot(x-14,z-7.5)<3.2 || (Math.abs(x+11)<3.6 && Math.abs(z-9)<3.6) || (Math.abs(x+2)<3.5 && Math.abs(z-BUD.z)<3) || (Math.abs(z+12)<1 && x>0 && x<12);
+ while(n<500){ const x=(rnd()-.5)*44-1, z=(rnd()-.5)*40+.5; if(clear(x,z)) continue; mx.makeTranslation(x,.17,z); tuft.setMatrixAt(n++, mx); }
  scene.add(tuft);
- // lesson sign
- lessonSign = planeFrom(textCanvas(768,384,(g,w,h)=>{ boxFrame(g,w,h,true); g.fillStyle='#1d1a14'; g.textAlign='center'; g.font=`800 70px ${FONT}`; g.fillText('▶ Raft lesson',w/2,140); g.font=`400 40px ${FONT}`; wrap(g,'Point here and pull the trigger, or click, to sit with the monks and listen.',w/2,215,w-90,50); }), 1.3);
- lessonSign.position.set(3.4,1.35,.4); lessonSign.rotation.y = -.7; lessonSign.userData.button='start'; scene.add(lessonSign);
- const post = mesh(new THREE.CylinderGeometry(.04,.04,.75,6), C.wood, 3.4,.37,.38); scene.add(post);
+ // lesson sign beside the way in, facing people coming from the gate
+ lessonSign = planeFrom(textCanvas(768,384,(g,w,h)=>{ boxFrame(g,w,h,true); g.fillStyle='#1d1a14'; g.textAlign='center'; g.font=`800 70px ${FONT}`; g.fillText('▶ Raft lesson',w/2,140); g.font=`400 40px ${FONT}`; wrap(g,'Point here and pull the trigger, or click, to sit with the monks and listen. A starts it too.',w/2,215,w-90,50); }), 1.3);
+ lessonSign.position.set(10.5,1.35,-1.3); lessonSign.rotation.y = Math.PI/2 - .25; lessonSign.userData.button='start'; scene.add(lessonSign);
+ scene.add(mesh(new THREE.CylinderGeometry(.04,.04,.75,6), C.wood, 10.5,.37,-1.32));
 }
 let walker, lessonSign;
 
@@ -508,7 +534,7 @@ const L = {};   // lesson objects
 const capCv = document.createElement('canvas'); capCv.width=1280; capCv.height=720;
 function buildLesson(){
  const g = new THREE.Group(); g.position.set(0,1.95,-3.45); g.visible = false; scene.add(g); L.root = g;
- const d = new THREE.Group(); d.scale.setScalar(.95); g.add(d); L.d = d;
+ const d = new THREE.Group(); d.scale.setScalar(.7); g.add(d); L.d = d;
  L.water = mesh(new THREE.BoxGeometry(1.4,.05,.8), C.water, 0,0,0); d.add(L.water);
  L.near = mesh(new THREE.BoxGeometry(.6,.12,.8), 0x8a7550, -1,.0,0); d.add(L.near);
  L.far = mesh(new THREE.BoxGeometry(.6,.12,.8), 0x9bb36a, 1,.0,0); d.add(L.far);
@@ -519,9 +545,11 @@ function buildLesson(){
  L.raft = raft(.5); L.raft.scale.set(.25,.25,.5); d.add(L.raft);
  L.q = smallLabel('?',.25); d.add(L.q);
  L.labels = [ ['udakaṇṇava',0,.16,.42], ['orima tīra: risky',-1,.32,.42], ['pārima tīra: safe',1,.4,.42], ['tiṇa',-1.25,.38,0], ['kaṭṭha',-1.05,.48,0], ['sākhā',-.85,.38,0], ['palāsa',-.65,.48,0], ['kulla',0,.32,.42] ].map(([t,x,y,z])=>{ const p=smallLabel(t,.42); p.position.set(x,y,z); d.add(p); return p; });
- L.cap = planeFrom(capCv, 1.45); L.cap.position.set(-1.35,1.6,-2.55); L.cap.visible=false; scene.add(L.cap);
+ L.cap = planeFrom(capCv, 1.1); L.cap.visible=false; L.cap.material.depthTest=false; L.cap.renderOrder=20; scene.add(L.cap);
+ L.labels.forEach(p=>{ p.material.depthTest=false; p.renderOrder=19; });
  const btn = (txt,id,x,y,z,w) => { const b = planeFrom(textCanvas(512,176,(c,W,H)=>{ boxFrame(c,W,H,id==='end'); c.fillStyle='#1d1a14'; c.textAlign='center'; c.textBaseline='middle'; c.font=`800 64px ${FONT}`; c.fillText(txt,W/2,H/2+4); }), w); b.position.set(x,y,z); b.userData.button=id; scene.add(b); b.visible=false; return b; };
- L.btns = [btn('◀ Back (B)','back',-1.75,.98,-2.45,.5), btn('Next (A) ▶','next',-1.1,.98,-2.3,.5), btn('✕ End','end',1.35,.98,-2.35,.36)];
+ L.btns = [btn('◀ Back (B)','back',0,1,0,.42), btn('Next (A) ▶','next',0,1,0,.42), btn('✕ End','end',0,1,0,.32)];
+ L.btns.forEach(b=>{ b.material.depthTest=false; b.renderOrder=20; });
 }
 function drawCaption(){
  const s = STEPS[lesson.step], g = capCv.getContext('2d'), W=1280, H=720;
@@ -576,8 +604,24 @@ function poseLesson(){
 }
 // the lesson sits at your eye height, whether you stand, sit in a chair or sit on the floor
 let lessonEye = null;
-function placeLesson(dt){ camera.getWorldPosition(v1); const eye = Math.max(.5, v1.y); lessonEye = lessonEye==null ? eye : lerp(lessonEye, eye, Math.min(1, dt*2)); L.root.position.y = lessonEye + .3; L.cap.position.y = lessonEye - .05; const by = Math.max(.35, lessonEye - .62); L.btns.forEach(b=>b.position.y = by); }
+// v4: the lesson is placed in clear space right in front of you, facing the way you face, at your own eye line
+// (seated on the floor, in a chair or standing), so it never sits inside a monk or above your head.
+const anchor = {x:0, z:0, yaw:0, set:false};
+function setAnchor(){ camera.getWorldPosition(v1); camera.getWorldDirection(v2); anchor.x = v1.x; anchor.z = v1.z; anchor.yaw = Math.atan2(-v2.x, -v2.z); anchor.set = true; lessonEye = null; }
+function placeLesson(dt){
+ camera.getWorldPosition(v1);
+ if(!anchor.set || Math.hypot(v1.x-anchor.x, v1.z-anchor.z) > .8) setAnchor();
+ const eye = Math.max(.4, v1.y); lessonEye = lessonEye==null ? eye : lerp(lessonEye, eye, Math.min(1, dt*2));
+ const fx = -Math.sin(anchor.yaw), fz = -Math.cos(anchor.yaw), rx = Math.cos(anchor.yaw), rz = -Math.sin(anchor.yaw);
+ const at = (dist, side, y, o) => o.position.set(anchor.x + fx*dist + rx*side, y, anchor.z + fz*dist + rz*side);
+ at(1.7, 0, lessonEye + .08, L.root);                 // the picture, just above your eye line
+ at(1.35, 0, lessonEye - .38, L.cap);                 // the words, just below it
+ at(1.3, -.8, lessonEye - .38, L.btns[0]);           // Back to the left of the words
+ at(1.3, .8, lessonEye - .38, L.btns[1]);            // Next to the right
+ at(1.3, .8, Math.max(.2, lessonEye - .66), L.btns[2]); // End under Next
+}
 function setStep(i){
+ setAnchor();
  lesson.step = THREE.MathUtils.clamp(i,0,STEPS.length-1); lesson.t = 0; drawCaption();
  L.btns[0].material.opacity = lesson.step===0?.45:1;
  L.btns[1].material.opacity = lesson.step===STEPS.length-1?.45:1;
@@ -587,9 +631,10 @@ function startLesson(fromSaved){
  setStep(fromSaved ?? 0);
  // take your seat on the mat among the monks, facing the Buddha
  const camW = camera.getWorldPosition(v1).clone();
- rig.position.x += 0 - camW.x; rig.position.z += -1.4 - camW.z;
- if(renderer.xr.isPresenting){ camera.getWorldDirection(v2); const yawNow = Math.atan2(-v2.x,-v2.z); turnBy(0 - yawNow); }
- else { dYaw = 0; dPitch = .1; }
+ rig.position.x += LISTEN.x - camW.x; rig.position.z += LISTEN.z - camW.z;
+ if(renderer.xr.isPresenting){ camera.getWorldDirection(v2); const yawNow = Math.atan2(-v2.x,-v2.z); turnBy(Math.PI/2 - yawNow); }
+ else { dYaw = Math.PI/2; dPitch = 0; }
+ anchor.set = false;
  $('bLesson').textContent = 'End raft lesson';
 }
 function endLesson(){ lesson.active=false; L.root.visible=false; L.cap.visible=false; L.btns.forEach(b=>b.visible=false); lessonSign.visible=true; $('bLesson').textContent='Start raft lesson'; }
@@ -659,6 +704,7 @@ function xrInput(dt){
   const x = ax[2]||0, y = ax[3]||0;
   if(c.userData.hand==='left'){
    const xb = bt[4]?.pressed; if(xb && !prevBtn.x) cycleHeight(); prevBtn.x = xb;
+   const yb = bt[5]?.pressed; if(yb && !prevBtn.y) snapshot(); prevBtn.y = yb;
    if(Math.hypot(x,y)>.15){ camera.getWorldDirection(v2); v2.y=0; v2.normalize(); const side = new THREE.Vector3(-v2.z,0,v2.x); rig.position.addScaledVector(v2, -y*2.2*dt).addScaledVector(side, x*2.2*dt); }
   } else {
    if(snapReady && Math.abs(x)>.7){ turnBy(x>0?-Math.PI/6:Math.PI/6); snapReady=false; }
@@ -679,6 +725,7 @@ addEventListener('keydown', e=>{
  keys[e.key.toLowerCase()] = true;
  const k = e.key.toLowerCase();
  if(k==='l'){ lesson.active?endLesson():startLesson(); }
+ if(k==='p') snapshot();
  if(lesson.active && (k==='n'||k===' ')){ setStep(lesson.step+1); e.preventDefault(); }
  if(lesson.active && k==='b') setStep(lesson.step-1);
  if(k==='escape' && lesson.active) endLesson();
@@ -713,14 +760,14 @@ function deskInput(dt){
  camera.getWorldPosition(v1); camera.getWorldDirection(v2);
  deskHit = pick(v1, v2);
  markHover(deskHit && deskHit.button || null);
- hoverMark(!held && deskHit && deskHit.dist < 20 ? deskHit : null);
+ hoverMark(!held && deskHit && deskHit.dist < 20 ? deskHit : null); lastPointed = deskHit;
  canvas.style.cursor = deskHit ? 'pointer' : 'grab';
 }
 function clampPlayer(){
  const p = rig.position; camera.getWorldPosition(v1);
  const ox = v1.x - p.x, oz = v1.z - p.z;
  let x = v1.x, z = v1.z;
- if(z < -18.8) z = -18.8; const r = Math.hypot(x,z); if(r>40){ x*=40/r; z*=40/r; }
+ if(z < -21.3) z = -21.3; const r = Math.hypot(x,z); if(r>40){ x*=40/r; z*=40/r; }
  p.x = x - ox; p.z = z - oz;
 }
 
@@ -745,14 +792,14 @@ function frame(){
   markHover(best && best.button || null);
   const heldC = ctrls.find(c=>c.userData.held);
   if(heldC) showCard(heldC.userData.held, true);
-  hoverMark(heldC ? null : best);
+  hoverMark(heldC ? null : best); lastPointed = best;
  } else deskInput(dt);
  if(held) showCard(held, true);
  clampPlayer();
  // falling things
  for(const t of things){ if(t.userData.falling){ t.userData.vy += 9.8*dt; t.position.y -= t.userData.vy*dt; if(t.position.y<=0){ t.position.y=0; t.userData.falling=false; } } }
  // a monk walks the path
- if(walker){ const w = clock.elapsedTime*.12 % 2, zz = w<1 ? lerp(-5.5,5.5,ease(w)) : lerp(5.5,-5.5,ease(w-1)); walker.position.z = zz; walker.rotation.y = w<1?0:Math.PI; }
+ if(walker){ const w = clock.elapsedTime*.12 % 2, xx = w<1 ? lerp(1,11,ease(w)) : lerp(11,1,ease(w-1)); walker.position.x = xx; walker.rotation.y = w<1?Math.PI/2:-Math.PI/2; }
  // card
  if(card.visible && cardWord){ box3.setFromObject(cardWord); box3.getCenter(v2); camera.getWorldPosition(v1); if(v1.distanceTo(v2) > 25) hideCard(); }
  if(card.visible) placeCard();
@@ -760,7 +807,35 @@ function frame(){
  if(lesson.active){ lesson.t += dt; placeLesson(dt); poseLesson(); }
  renderer.render(scene, camera);
  if(xr) mirror();
+ if(snapWanted) takeSnapshot(xr);
 }
+/* ---------- text pictures come back after a graphics reset ----------
+   Starting VR on a two-graphics-card laptop can reset the page's drawing. Shapes come back by themselves,
+   but text drawn on a canvas (the lesson sign, cards, lesson words) has to be sent to the graphics card again. */
+function refreshTextures(){ scene.traverse(o=>{ const ms = o.material ? (Array.isArray(o.material)?o.material:[o.material]) : []; for(const m of ms) if(m && m.map) m.map.needsUpdate = true; }); }
+canvas.addEventListener('webglcontextlost', e=>{ e.preventDefault(); }, false);
+canvas.addEventListener('webglcontextrestored', ()=>{ refreshTextures(); }, false);
+/* ---------- snapshot: Y in VR (or the page button, or P) keeps a picture of your view here in the laptop tab ---------- */
+let snapWanted = false; const snaps = [];
+function snapshot(){ snapWanted = true; }
+function takeSnapshot(xr){
+ snapWanted = false;
+ let img = '';
+ try{
+  if(xr){ const xc = renderer.xr.getCamera(); xc.matrixWorld.decompose(spec.position, spec.quaternion, spec.scale); spec.scale.set(1,1,1); spec.aspect = Math.max(.3,(canvas.width||16)/(canvas.height||9)); spec.updateProjectionMatrix(); spec.updateMatrixWorld(true);
+   const rt = renderer.getRenderTarget(); renderer.xr.enabled = false; try{ renderer.setRenderTarget(null); renderer.render(scene, spec); img = canvas.toDataURL('image/jpeg', .72); } finally{ renderer.xr.enabled = true; renderer.setRenderTarget(rt); } }
+  else { renderer.render(scene, camera); img = canvas.toDataURL('image/jpeg', .72); }
+ }catch(e){ img = ''; }
+ const hit = lastPointed; camera.getWorldPosition(v1);
+ const snap = { time: new Date().toLocaleTimeString(), image: img, pointingAt: hit && hit.root ? WORDS[hit.root.userData.word].pali : (hit && hit.button ? 'a lesson button' : 'nothing'),
+  cardOpen: card.visible && cardWord ? WORDS[cardWord.userData.word].pali : null, lesson: lesson.active ? {step: lesson.step+1, of: STEPS.length} : null,
+  height: HEIGHTS[heightI][1], inVR: !!xr, where: [+v1.x.toFixed(2), +v1.y.toFixed(2), +v1.z.toFixed(2)] };
+ snaps.unshift(snap); if(snaps.length > 8) snaps.pop();
+ window.__jg.lastSnapshot = snap; window.__jg.snapshots = snaps;
+ const box = $('snaps'); if(box){ box.innerHTML = snaps.map((x,i)=>`<figure><img alt="Snapshot ${snaps.length-i}" src="${x.image}"><figcaption>${x.time}: pointing at ${x.pointingAt}${x.lesson?`, lesson step ${x.lesson.step}`:''}</figcaption></figure>`).join(''); }
+ toast('Snapshot kept on the laptop');
+}
+let lastPointed = null;
 /* ---------- laptop mirror: draw the headset view onto the page too ---------- */
 let mirrorOn = true, mirrorN = 0; const spec = new THREE.PerspectiveCamera(80, 1, .05, 200);
 function mirror(){
@@ -780,7 +855,7 @@ function renderWordList(){
 }
 $('bMin').onclick = ()=>{ const m = $('ui').classList.toggle('min'); $('bMin').textContent = m?'Show panel':'Hide panel'; $('bMin').setAttribute('aria-expanded', String(!m)); };
 $('bLesson').onclick = ()=>{ lesson.active?endLesson():startLesson(); };
-$('bHeight').textContent = heightLabel(); $('bHeight').onclick = cycleHeight;
+$('bHeight').textContent = heightLabel(); $('bHeight').onclick = cycleHeight; $('bSnap').onclick = snapshot;
 $('bMirror').onclick = ()=>{ mirrorOn = !mirrorOn; $('bMirror').textContent = 'Laptop mirror: '+(mirrorOn?'on':'off'); $('bMirror').setAttribute('aria-pressed', String(mirrorOn)); };
 addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
@@ -808,8 +883,9 @@ bVR.onclick = async ()=>{
   await Promise.race([xrReady, pause(3000)]);
   const s = await navigator.xr.requestSession('immersive-vr', {optionalFeatures:['local-floor','bounded-floor']});
   session = s;
-  s.addEventListener('end', ()=>{ session = null; bVR.textContent='Enter VR'; vrmsg.textContent='VR ended. Press Enter VR to go back in.'; camera.position.set(0,1.6,0); rig.rotation.y = 0; renderer.setSize(innerWidth, innerHeight); });
+  s.addEventListener('end', ()=>{ session = null; bVR.textContent='Enter VR'; vrmsg.textContent='VR ended. Press Enter VR to go back in.'; camera.position.set(0,1.6,0); rig.rotation.y = 0; rig.position.y = 0; renderer.setSize(innerWidth, innerHeight); refreshTextures(); });
   await renderer.xr.setSession(s);
+  refreshTextures();
   bVR.textContent = 'Exit VR'; vrmsg.textContent = 'VR is on. Look in the headset.';
  }catch(err){ session = null; vrmsg.textContent = "VR didn't start ("+(err.name||'')+': '+err.message+'). The flat view still works.'; }
 };
@@ -823,7 +899,7 @@ function start(){
  checkXR();
  renderer.setAnimationLoop(frame);
 }
-window.__jg = {renderer, card, desktopClick: ()=>desktopClick(), getDeskHit: ()=>deskHit, cycleHeight, L, scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
+window.__jg = {snapshot, refreshTextures, renderer, card, desktopClick: ()=>desktopClick(), getDeskHit: ()=>deskHit, cycleHeight, L, scene, things, WORDS, STEPS, lesson, setStep, startLesson, endLesson, poseLesson, pick, frame, rig, camera, ctrls, showCard, grab, drop};
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
 }
 </script>
